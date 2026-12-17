@@ -58,7 +58,16 @@ Movies:['#1E3329',W,[['sapphiro','BookMyShow buy 1 get 1, up to ₹500 off, twic
 
 // Time-limited offers. Each shows on Deadlines for people holding the card, until its last day.
 // Keep an offer's id unchanged once published: it remembers "Mark done".
+// The calendar reminder lands {remind} days before the last day (default 7).
 const OFFERS=[
-{id:'rupayoffers',card:'rupay',title:'HSBC RuPay Paytm and Cleartrip offers',note:'Offers end',until:'2026-12-31'},
+{id:'rupayoffers',card:'rupay',title:'HSBC RuPay Paytm and Cleartrip offers',note:'Offers end',until:'2026-12-31',remind:2},
 {id:'rupayfx',card:'rupay',title:'HSBC 0% forex on RuPay card',note:'Offer ends',until:'2027-01-31'},
+];
+
+// Spend targets that reset each month or quarter. Each shows on Deadlines for people holding the card,
+// and the calendar file reminds on the 24th of the month (or of each quarter's last month).
+const TARGETS=[
+{card:'amex',every:'quarter',title:'Spend ₹1 lakh on Amex',note:'This quarter’s spend unlocks lounge visits next quarter',cal:'Check Amex spend: ₹1 lakh by quarter end',lounge:true},
+{card:'sapphiro',every:'quarter',title:'Spend ₹75,000 on Sapphiro',note:'This quarter’s spend unlocks domestic lounge access next quarter',cal:'Check Sapphiro spend: ₹75,000 by quarter end',lounge:true},
+{card:'scapia',every:'month',title:'Spend ₹20,000 on Scapia',note:'This month’s spend unlocks lounge access next month',cal:'Check Scapia spend: ₹20,000 by month end',lounge:true},
 ];
