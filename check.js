@@ -1,82 +1,87 @@
 #!/usr/bin/env node
 // Data check for cardperks. Run: node check.js
-// Loads app.js with a stub browser, then checks that:
+// Loads data.js and app.js with a stub browser, then checks that:
 //  1. every card ranked in "Which card?" exists and has full details
 //     (line, fee, source link, rewards, perks, charges);
-//  2. every time-limited offer has a valid end date: deadlines, ranked
-//     reasons that sound time-limited, and card detail rows like "to 31 Jan 2027".
-// Exits 1 if anything fails. Expired dates are warnings, not failures.
+//  2. every time-limited offer has a valid date: each entry in OFFERS has
+//     `until`, every {until}/{from} is a real YYYY-MM-DD date, and benefit rows
+//     or ranked reasons that read as time-limited carry {until} or {from}.
+// Exits 1 if anything fails. Expired offers and "Not confirmed" rows are warnings.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const stub = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : stub(), apply: () => stub() });
 const ctx = { document: stub(), localStorage: { getItem: () => null, setItem() {} }, navigator: {}, location: { protocol: 'file:' }, console };
 vm.createContext(ctx);
-const src = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
-vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,S,deadlines};', ctx, { filename: 'app.js' });
-const { CARDS, SPEND, S, deadlines } = ctx.__data;
+const src = ['data.js', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;\n');
+vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,OFFERS,S,deadlines};', ctx, { filename: 'data.js+app.js' });
+const { CARDS, SPEND, OFFERS, S, deadlines } = ctx.__data;
 
 const errors = [], warnings = [];
 const byId = new Map(CARDS.map(c => [c.id, c]));
-const today = new Date(); today.setHours(0, 0, 0, 0);
-const MONTHS = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
-const isRows = r => Array.isArray(r) && r.length > 0 && r.every(x => Array.isArray(x) && x.length === 2 && x[0] && x[1]);
+const pad = n => String(n).padStart(2, '0');
+const t = new Date(), today = `${t.getFullYear()}-${pad(t.getMonth() + 1)}-${pad(t.getDate())}`;
 const validIso = s => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return false; const d = new Date(+m[1], m[2] - 1, +m[3]); return d.getMonth() === m[2] - 1 && d.getDate() === +m[3]; };
+const isRows = r => Array.isArray(r) && r.length > 0 && r.every(x => Array.isArray(x) && x[0] && x[1]);
+// Words that mean a benefit is time-limited and so needs an {until} date.
+const TIMED = /\b(offer|until|till|ends?|limited time|0% forex|to \d{1,2} [A-Z][a-z]{2} \d{4})\b/i;
+
+// Checks a {from, until} window. Returns true if it is well formed.
+function checkWindow(w, where) {
+  if (w === undefined) return true;
+  if (typeof w !== 'object' || w === null || (!w.from && !w.until)) { errors.push(`${where}: date window must be {until:'YYYY-MM-DD'} or {from:'YYYY-MM-DD'}`); return false; }
+  for (const k of ['from', 'until']) if (w[k] !== undefined && !validIso(w[k])) errors.push(`${where}: ${k} "${w[k]}" is not a real YYYY-MM-DD date`);
+  if (w.from && w.until && w.from > w.until) errors.push(`${where}: from ${w.from} is after until ${w.until}`);
+  if (w.until && validIso(w.until) && w.until < today) warnings.push(`${where}: ended ${w.until}, now hidden; consider removing it`);
+  return true;
+}
 
 // Duplicate ids would make picks ambiguous.
 const seen = new Set();
 for (const c of CARDS) { if (seen.has(c.id)) errors.push(`Duplicate card id "${c.id}"`); seen.add(c.id); }
 
-// 1. Ranked cards have details.
+// 1. Ranked cards have details; ranked reasons that read as time-limited have a date.
 const ranked = new Set();
 for (const [cat, [, , list]] of Object.entries(SPEND)) {
-  for (const entry of list) {
-    const [id, why] = entry, c = byId.get(id), where = `${cat} → ${id}`;
+  for (const [id, why, win] of list) {
+    const c = byId.get(id), where = `${cat} → ${id}`;
     ranked.add(id);
-    if (!c) { errors.push(`${where}: no card with this id`); continue; }
     if (!why) errors.push(`${where}: no reason given`);
+    if (checkWindow(win, where) && TIMED.test(why || '') && !(win && (win.until || win.from))) errors.push(`${where}: "${why}" reads as time-limited but has no {until} or {from} date`);
+    if (!c) { errors.push(`${where}: no card with this id`); continue; }
     for (const k of ['line', 'fee']) if (!c[k]) errors.push(`${where}: card has no "${k}"`);
     if (!Array.isArray(c.source) || !c.source[0] || !/^https:\/\//.test(c.source[1] || '')) errors.push(`${where}: card has no https source link`);
     for (const k of ['rewards', 'perks', 'fees']) if (!isRows(c[k])) errors.push(`${where}: card "${k}" is missing or has empty rows`);
   }
 }
 
-// 2a. Ranked reasons that sound time-limited need an end date, and every date must be valid.
-const TIMED = /\b(offer|until|till|ends?|limited time|0% forex)\b/i;
-for (const [cat, [, , list]] of Object.entries(SPEND)) {
-  for (const [id, why, end] of list) {
-    const where = `${cat} → ${id}`;
-    if (end !== undefined) {
-      if (!validIso(end)) errors.push(`${where}: end date "${end}" is not a valid YYYY-MM-DD date`);
-      else if (new Date(end + 'T00:00') < today) warnings.push(`${where}: offer ended ${end}; it is hidden from rankings`);
-    } else if (TIMED.test(why || '')) errors.push(`${where}: reason "${why}" sounds time-limited but has no end date`);
-  }
-}
-
-// 2b. Card detail rows that mention "to <date>" must name a real date.
-// Rows still marked "Not confirmed" are flagged as warnings.
-const DATED = /\bto (\d{1,2}) ([A-Z][a-z]{2}) (\d{4})\b/;
+// 2a. Benefit rows: valid windows, and dated-sounding rows carry {until}.
 for (const c of CARDS) {
   if (!c.rewards) continue;
-  for (const k of ['rewards', 'perks', 'fees']) for (const [a, b] of c[k]) {
-    if (/not confirmed/i.test(b)) warnings.push(`${c.id} ${k} "${a}": still "${b}"`);
-    const m = DATED.exec(`${a} ${b}`);
-    if (!m) continue;
-    const d = new Date(+m[3], MONTHS[m[2]], +m[1]);
-    if (MONTHS[m[2]] === undefined || d.getDate() !== +m[1]) { errors.push(`${c.id} ${k} "${a}": "${m[0]}" is not a real date`); continue; }
-    if (d < today) warnings.push(`${c.id} ${k} "${a}": ended ${m[1]} ${m[2]} ${m[3]}`);
+  for (const k of ['rewards', 'perks', 'fees']) for (const [a, b, win] of c[k] || []) {
+    const where = `${c.id} ${k} "${a}"`;
+    if (/not confirmed/i.test(b)) warnings.push(`${where}: still "${b}"`);
+    if (checkWindow(win, where) && TIMED.test(`${a} ${b}`) && !(win && (win.until || win.from))) errors.push(`${where}: "${b}" reads as time-limited but has no {until} or {from} date`);
   }
 }
 
-// 2c. Every deadline (with all detailed cards picked) has a real end date.
+// 2b. OFFERS: each needs a known card, an id, a title and a real end date.
+const offerIds = new Set();
+for (const o of OFFERS) {
+  const where = `Offer ${o.id || '(no id)'}`;
+  if (!o.id) errors.push(`${where}: no id`); else if (offerIds.has(o.id)) errors.push(`${where}: duplicate id`); else offerIds.add(o.id);
+  if (!o.title) errors.push(`${where}: no title`);
+  if (!byId.has(o.card)) errors.push(`${where}: unknown card "${o.card}"`);
+  if (!o.until) errors.push(`${where}: no until date`); else checkWindow({ until: o.until, from: o.from }, where);
+}
+
+// 2c. Every deadline the app builds (with all detailed cards picked) has a real end date.
 S.picked = CARDS.filter(c => c.rewards).map(c => c.id);
 for (const d of deadlines()) {
-  if (!d.title) errors.push(`Deadline ${d.id}: no title`);
   if (Object.prototype.toString.call(d.end) !== '[object Date]' || isNaN(d.end)) errors.push(`Deadline ${d.id}: no valid end date`);
-  if (!byId.has(d.card)) errors.push(`Deadline ${d.id}: unknown card "${d.card}"`);
 }
 
 const detailed = CARDS.filter(c => c.rewards).length;
-console.log(`Checked ${CARDS.length} cards (${detailed} with details), ${ranked.size} ranked, ${Object.keys(SPEND).length} spend categories.`);
+console.log(`Checked ${CARDS.length} cards (${detailed} with details), ${ranked.size} ranked, ${Object.keys(SPEND).length} spend categories, ${OFFERS.length} offers.`);
 for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('error:   ' + e);
 if (errors.length) { console.log(`${errors.length} problem(s) found.`); process.exit(1); }
