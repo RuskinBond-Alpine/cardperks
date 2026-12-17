@@ -6,7 +6,7 @@ const C=(id,bank,name,color,ink,info)=>({id,bank,name,color:color||BANKS[bank],i
 const CARDS=[
 C('flipkart','Axis','Axis Flipkart',0,0,{line:'7.5% Myntra · 5% Flipkart, Cleartrip',fee:'₹500 + GST a year · waived at ₹3.5 lakh spend',source:['Axis','https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card'],
  rewards:[['Myntra','7.5%, max ₹4,000 a quarter'],['Flipkart, Cleartrip','5%, max ₹4,000 a quarter each'],['Swiggy, Uber, PVR','4%'],['Other eligible spends','1%']],
- perks:[['Fuel surcharge','1% waived'],['Airport lounge','None']],fees:[['Interest','3.75% a month'],['Cash withdrawal','2.5%, min ₹500'],['Late payment','₹500 to ₹1,300'],['Forex markup','Not confirmed']]}),
+ perks:[['Fuel surcharge','1% waived'],['Airport lounge','None']],fees:[['Interest','3.75% a month'],['Cash withdrawal','2.5%, min ₹500'],['Late payment','₹500 to ₹1,300'],['Forex markup','3.5%, also when paying in rupees abroad']]}),
 
 C('amazon','ICICI','ICICI Amazon Pay','#FF9900',K,{line:'5% on Amazon with Prime',fee:'Lifetime free',source:['Brief','https://getbrief.cards/cards/amazon-pay-icici'],
  rewards:[['Amazon, with Prime','5%'],['Amazon, without Prime','3%'],['Flights, hotels on Amazon Pay','5% Prime, 3% others'],['Bills, gift cards on Amazon Pay','2%'],['Other eligible spends','1%']],
@@ -24,7 +24,7 @@ C('rupay','HSBC','HSBC RuPay Cashback',0,0,{line:'10% dining and grocery, capped
 
 C('amex','Amex','Amex Platinum Travel',0,0,{line:'Milestone points and Taj voucher',fee:'₹5,000 + taxes a year',source:['American Express','https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/'],
  rewards:[['Eligible spends','1 point per ₹50'],['₹4 lakh in a year','10,000 points'],['₹7 lakh in a year','₹20,000 Taj e-gift card'],['No points on','Fuel, insurance, utilities']],
- perks:[['Domestic lounge','2 a quarter'],['To qualify','₹1 lakh last quarter']],fees:[['Annual fee waiver','None listed'],['HPCL fuel under ₹5,000','No fee'],['Forex markup','Not confirmed']]}),
+ perks:[['Domestic lounge','2 a quarter'],['To qualify','₹1 lakh last quarter']],fees:[['Annual fee waiver','None listed'],['HPCL fuel under ₹5,000','No fee'],['Forex markup','3.5%']]}),
 
 C('scapia','Federal','Scapia Federal','#5B3FD1',W,{line:'Zero forex · coins on spends',fee:'Lifetime free',source:['Monzy, not the bank','https://monzy.co/cards/scapia-credit-card'],
  rewards:[['Visa spends','10% coins (about 2%)'],['RuPay spends','5% coins (about 1%)'],['Scapia app travel','20% coins (about 4%)'],['Coin value','5 coins = ₹1']],
