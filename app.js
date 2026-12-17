@@ -63,14 +63,47 @@ const paint=(c,on)=>on?`style="background:${c.color};border-color:${c.color};col
 const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const nice=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
 const daysTo=d=>{const n=new Date();return Math.round((d-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)};
+// Deadlines for the picked cards. every: spend window that resets ('month' or 'quarter'); else a fixed end date.
+// remind: days before a fixed end date that the calendar alert lands. Spend windows remind on the 24th.
+const DUE=[
+ {card:'amex',every:'quarter',title:'Spend ₹1 lakh on Amex',note:'This quarter’s spend unlocks lounge visits next quarter',cal:'Check Amex spend: ₹1 lakh by quarter end',lounge:true},
+ {card:'sapphiro',every:'quarter',title:'Spend ₹75,000 on Sapphiro',note:'This quarter’s spend unlocks domestic lounge access next quarter',cal:'Check Sapphiro spend: ₹75,000 by quarter end',lounge:true},
+ {card:'scapia',every:'month',title:'Spend ₹20,000 on Scapia',note:'This month’s spend unlocks lounge access next month',cal:'Check Scapia spend: ₹20,000 by month end',lounge:true},
+ {card:'rupay',id:'rupayoffers',end:'2026-12-31',remind:2,title:'HSBC RuPay Paytm and Cleartrip offers',note:'Offers end',cal:'HSBC RuPay Paytm and Cleartrip offers end 31 Dec'},
+ {card:'rupay',id:'rupayfx',end:'2027-01-31',remind:7,title:'HSBC 0% forex on RuPay card',note:'Offer ends',cal:'HSBC RuPay 0% forex ends 31 Jan'}];
+const windowEnd=(every,n)=>{const m=n.getMonth(),q=every==='quarter'?3:1;return new Date(n.getFullYear(),Math.floor(m/q)*q+q,0)};
+const mineDue=()=>DUE.filter(d=>S.picked.includes(d.card));
 function deadlines(){
- const n=new Date(),y=n.getFullYear(),m=n.getMonth(),q=Math.floor(m/3),out=[],has=i=>S.picked.includes(i);
- if(has('amex')){const e=new Date(y,q*3+3,0);out.push({id:'amex'+ymd(e),card:'amex',title:'Spend ₹1 lakh on Amex',note:'This quarter’s spend unlocks lounge visits next quarter',end:e,lounge:true})}
- if(has('sapphiro')){const e=new Date(y,q*3+3,0);out.push({id:'sapphiro'+ymd(e),card:'sapphiro',title:'Spend ₹75,000 on Sapphiro',note:'This quarter’s spend unlocks domestic lounge access next quarter',end:e,lounge:true})}
- if(has('scapia')){const e=new Date(y,m+1,0);out.push({id:'scapia'+ymd(e),card:'scapia',title:'Spend ₹20,000 on Scapia',note:'This month’s spend unlocks lounge access next month',end:e,lounge:true})}
- if(has('rupay')){out.push({id:'rupayoffers',card:'rupay',title:'HSBC RuPay Paytm and Cleartrip offers',note:'Offers end',end:new Date(2026,11,31)},{id:'rupayfx',card:'rupay',title:'HSBC 0% forex on RuPay card',note:'Offer ends',end:new Date(2027,0,31)})}
- return out.filter(d=>daysTo(d.end)>=0).sort((a,b)=>a.end-b.end);
+ const n=new Date();
+ return mineDue().map(d=>{const end=d.every?windowEnd(d.every,n):new Date(d.end+'T00:00');return {...d,id:d.id||d.card+ymd(end),end}})
+  .filter(d=>daysTo(d.end)>=0).sort((a,b)=>a.end-b.end);
 }
+// A calendar file of reminders for the picked cards only.
+function ics(){
+ const n=new Date(),today=new Date(n.getFullYear(),n.getMonth(),n.getDate()),add=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+ const day=d=>ymd(d).replace(/-/g,''),txt=s=>s.replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,'\\n');
+ const fold=l=>{const out=[];let cur='',len=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(len+b>(out.length?74:75)){out.push(cur);cur='';len=0}cur+=ch;len+=b}out.push(cur);return out.join('\r\n ')};
+ const stamp=n.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const ev=[];
+ for(const d of mineDue()){
+  let start,rule='';
+  if(d.every){
+   // Remind on the 24th of each month, or of each quarter's last month.
+   const months=d.every==='quarter'?[3,6,9,12]:null,ok=m=>!months||months.includes(m+1);
+   start=new Date(today.getFullYear(),today.getMonth(),24);
+   while(start<today||!ok(start.getMonth()))start=new Date(start.getFullYear(),start.getMonth()+1,24);
+   rule=months?'RRULE:FREQ=YEARLY;BYMONTH=3,6,9,12;BYMONTHDAY=24':'RRULE:FREQ=MONTHLY;BYMONTHDAY=24';
+  }else{
+   const end=new Date(d.end+'T00:00');if(end<today)continue;
+   start=add(end,-d.remind);if(start<today)start=today;
+  }
+  ev.push(['BEGIN:VEVENT',`UID:${d.id||d.card}@cardperks`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${day(start)}`,`DTEND;VALUE=DATE:${day(add(start,1))}`,
+   `SUMMARY:${txt(d.cal)}`,`DESCRIPTION:${txt(d.note+'.')}`,rule,'BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${txt(d.cal)}`,'TRIGGER:PT10H','END:VALARM','END:VEVENT'].filter(Boolean));
+ }
+ if(!ev.length)return '';
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//cardperks//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH',...ev.flat(),'END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
+}
+const calHref=()=>{const c=ics();return c&&'data:text/calendar;charset=utf-8,'+encodeURIComponent(c)};
 const nav=on=>`<nav>${[['wallet','Wallet'],['best','Which card?'],['dates','Deadlines']].map(([k,t])=>`<button data-go="${k}" ${k===on?'aria-current="page"':''}>${t}</button>`).join('')}</nav>`;
 const rowBtn=c=>`<button class="card" data-card="${c.id}"><i style="background:${c.color}"></i><span><b>${c.name}</b><small>${c.line||'Benefits not added yet'}</small></span><em aria-hidden="true">›</em></button>`;
 const V={
@@ -95,9 +128,9 @@ const r=list.filter(x=>S.picked.includes(x[0])&&(!x[2]||today<=x[2])).map(x=>({c
 return `<header><h1>What are you paying for?</h1></header><main><div class="grid">${Object.entries(SPEND).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${ui.cat===k}" ${paint({color:v[0],ink:v[1]},ui.cat===k)}>${k}</button>`).join('')}</div>
 ${r[0]?`<div class="hero" style="background:${r[0].c.color};color:${r[0].c.ink}"><p>Use this card</p><h2>${r[0].c.name}</h2><p>${r[0].why}</p></div>`:`<div class="sheet"><p>None of your cards has a listed benefit here.</p></div>`}
 ${r[1]?`<div class="sheet"><p class="mute">Next best</p><p><b>${r[1].c.name}.</b> ${r[1].why}</p></div>`:''}</main>${nav('best')}`},
-dates:()=>{const l=deadlines();return `<header><h1>Deadlines</h1><p class="mute">What to do, and by when</p></header><main>
+dates:()=>{const l=deadlines(),cal=calHref();return `<header><h1>Deadlines</h1><p class="mute">What to do, and by when</p></header><main>
 ${l.map(d=>{const c=CARDS.find(x=>x.id===d.card),on=!!S.done[d.id];return `<div class="due" ${paint(c,on)}><span><b>${d.title}</b><small>${d.note}. ${nice(d.end)}, ${daysTo(d.end)} days left.</small></span><button data-done="${d.id}" aria-pressed="${on}">${on?'Done ✓':'Mark done'}</button></div>`}).join('')||'<p>Nothing due for your cards.</p>'}
-<a class="primary" href="reminders.ics">Add reminders to Calendar</a></main>${nav('dates')}`}};
+${cal?`<a class="primary" href="${cal}" download="cardperks-reminders.ics">Add reminders to Calendar</a>`:''}</main>${nav('dates')}`}};
 let last='';
 function filter(){const q=(ui.q||'').toLowerCase();document.querySelectorAll('.opt').forEach(o=>o.hidden=!o.textContent.toLowerCase().includes(q))}
 function draw(){
