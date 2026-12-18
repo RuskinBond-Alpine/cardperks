@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Data check for cardperks. Run: node check.js
 // Loads data.js and app.js with a stub browser, then checks that:
-//  1. every card ranked in "Which card?" (per category, or per merchant in its dropdown) exists and has full details
+//  1. every card ranked in "Which card?" (per category, or per merchant in its dropdown) exists, has full details and an about-% number,
+//     and every category and merchant has a rank.js rule;
 //     (line, fee, source link, rewards, perks, charges);
 //  2. every time-limited offer has a valid date: each entry in OFFERS has
 //     `until`, every {until}/{from} is a real YYYY-MM-DD date, and benefit rows
@@ -12,9 +13,9 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const stub = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : stub(), apply: () => stub() });
 const ctx = { document: stub(), localStorage: { getItem: () => null, setItem() {} }, navigator: {}, location: { protocol: 'file:' }, console, TextEncoder, TextDecoder };
 vm.createContext(ctx);
-const src = ['data.js', 'cards-more.js', 'logos.js', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,OFFERS,TARGETS,S,deadlines,ics};', ctx, { filename: 'data.js+app.js' });
-const { CARDS, SPEND, OFFERS, TARGETS, S, deadlines, ics } = ctx.__data;
+const src = ['data.js', 'cards-more.js', 'rank.js', 'logos.js', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;\n');
+vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,OFFERS,TARGETS,S,deadlines,ics,MATCH};', ctx, { filename: 'data.js+app.js' });
+const { CARDS, SPEND, OFFERS, TARGETS, S, deadlines, ics, MATCH } = ctx.__data;
 
 const errors = [], warnings = [];
 const byId = new Map(CARDS.map(c => [c.id, c]));
@@ -48,10 +49,11 @@ const ranked = new Set();
 const rankings = Object.entries(SPEND).flatMap(([cat, [, , all]]) => Array.isArray(all) ? [[cat, all]] : Object.entries(all).map(([m, l]) => [`${cat} (${m})`, l]));
 for (const [cat, list] of rankings) {
   if (!Array.isArray(list) || !list.length) { errors.push(`${cat}: no ranked cards`); continue; }
-  for (const [id, why, win] of list) {
+  for (const [id, why, pct, win] of list) {
     const c = byId.get(id), where = `${cat} → ${id}`;
     ranked.add(id);
     if (!why) errors.push(`${where}: no reason given`);
+    if (typeof pct !== 'number' || !isFinite(pct)) errors.push(`${where}: needs an about-% number after the reason`);
     if (checkWindow(win, where) && TIMED.test(why || '') && !(win && (win.until || win.from))) errors.push(`${where}: "${why}" reads as time-limited but has no {until} or {from} date`);
     if (!c) { errors.push(`${where}: no card with this id`); continue; }
     for (const k of ['line', 'fee']) if (!c[k]) errors.push(`${where}: card has no "${k}"`);
@@ -59,6 +61,15 @@ for (const [cat, list] of rankings) {
     for (const k of ['rewards', 'perks', 'fees']) if (!isRows(c[k])) errors.push(`${where}: card "${k}" is missing or has empty rows`);
   }
 }
+
+// 1b. Every category and merchant has a rule in rank.js for placing the CardAdvisor cards.
+for (const [cat, [, , all]] of Object.entries(SPEND)) {
+  if (cat === 'Foreign Travel') continue;
+  if (Array.isArray(all)) { if (!MATCH[cat]) errors.push(`${cat}: no rule in rank.js MATCH, so only the hand-written picks rank`); }
+  else for (const m of Object.keys(all)) if (!(MATCH[cat] || {})[m]) errors.push(`${cat} (${m}): no rule in rank.js MATCH, so only the hand-written picks rank`);
+}
+const unranked = CARDS.filter(c => c.rewards && !ranked.has(c.id)).map(c => c.name);
+if (unranked.length) warnings.push(`Not ranked in any category (they earn nothing there): ${unranked.join(', ')}`);
 
 // 2a. Benefit rows: valid windows, and dated-sounding rows carry {until}.
 for (const c of CARDS) {
