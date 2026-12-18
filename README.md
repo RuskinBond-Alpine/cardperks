@@ -20,7 +20,8 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 | --- | --- |
 | `data.js` | All card data: `CARDS`, best-card picks (`SPEND`), time-limited `OFFERS` and recurring spend `TARGETS` |
 | `app.js` | The app itself, no card facts |
-| `style.css` | Styles |
+| `style.css` | Styles, including screen transitions (View Transitions where the browser has them) |
+| `logos.js`, `logos/` | Bank marks (from [indian-banks](https://github.com/praveenpuglia/indian-banks), Amex from Simple Icons) and merchant logos (from [Simple Icons](https://simpleicons.org), CC0). Brands without one get a lettered badge in `logos.js` |
 | `sw.js` | Offline cache |
 | `cards-more.js` | Generated benefits for 275 more cards from CardAdvisor, see below |
 | `tools/import-cardadvisor.js` | Rebuilds `cards-more.js` |
