@@ -10,11 +10,11 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 
 const stub = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : stub(), apply: () => stub() });
-const ctx = { document: stub(), localStorage: { getItem: () => null, setItem() {} }, navigator: {}, location: { protocol: 'file:' }, console };
+const ctx = { document: stub(), localStorage: { getItem: () => null, setItem() {} }, navigator: {}, location: { protocol: 'file:' }, console, TextEncoder, TextDecoder };
 vm.createContext(ctx);
 const src = ['data.js', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;\n');
-vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,OFFERS,S,deadlines};', ctx, { filename: 'data.js+app.js' });
-const { CARDS, SPEND, OFFERS, S, deadlines } = ctx.__data;
+vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,OFFERS,TARGETS,S,deadlines,ics};', ctx, { filename: 'data.js+app.js' });
+const { CARDS, SPEND, OFFERS, TARGETS, S, deadlines, ics } = ctx.__data;
 
 const errors = [], warnings = [];
 const byId = new Map(CARDS.map(c => [c.id, c]));
@@ -74,14 +74,24 @@ for (const o of OFFERS) {
   if (!o.until) errors.push(`${where}: no until date`); else checkWindow({ until: o.until, from: o.from }, where);
 }
 
-// 2c. Every deadline the app builds (with all detailed cards picked) has a real end date.
+// 2c. TARGETS (recurring spend goals): known card, a title and a supported period.
+for (const g of TARGETS) {
+  const where = `Target ${g.card} ${g.title || '(no title)'}`;
+  if (!byId.has(g.card)) errors.push(`${where}: unknown card "${g.card}"`);
+  if (!g.title) errors.push(`${where}: no title`);
+  if (!['month', 'quarter'].includes(g.every)) errors.push(`${where}: every must be 'month' or 'quarter', not "${g.every}"`);
+}
+
+// 2d. Every deadline the app builds (with all detailed cards picked) has a real end date.
 S.picked = CARDS.filter(c => c.rewards).map(c => c.id);
 for (const d of deadlines()) {
   if (Object.prototype.toString.call(d.end) !== '[object Date]' || isNaN(d.end)) errors.push(`Deadline ${d.id}: no valid end date`);
 }
+try { const cal = ics(); if (cal && !/^BEGIN:VCALENDAR[\s\S]*END:VCALENDAR\s*$/.test(cal)) errors.push('Calendar file is not a complete VCALENDAR'); }
+catch (e) { errors.push(`Calendar file fails to build: ${e.message}`); }
 
 const detailed = CARDS.filter(c => c.rewards).length;
-console.log(`Checked ${CARDS.length} cards (${detailed} with details), ${ranked.size} ranked, ${Object.keys(SPEND).length} spend categories, ${OFFERS.length} offers.`);
+console.log(`Checked ${CARDS.length} cards (${detailed} with details), ${ranked.size} ranked, ${Object.keys(SPEND).length} spend categories, ${OFFERS.length} offers, ${TARGETS.length} spend targets.`);
 for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('error:   ' + e);
 if (errors.length) { console.log(`${errors.length} problem(s) found.`); process.exit(1); }

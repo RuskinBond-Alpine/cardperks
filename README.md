@@ -18,11 +18,10 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 
 | File | What it holds |
 | --- | --- |
-| `data.js` | All card data: `CARDS`, best-card picks (`SPEND`) and time-limited `OFFERS` |
+| `data.js` | All card data: `CARDS`, best-card picks (`SPEND`), time-limited `OFFERS` and recurring spend `TARGETS` |
 | `app.js` | The app itself, no card facts |
 | `style.css` | Styles |
 | `sw.js` | Offline cache |
-| `reminders.ics` | Calendar reminders for spend deadlines |
 | `check.js` | Data check, see below |
 
 ## Card data
@@ -34,7 +33,7 @@ Forex markups not shown on the card pages themselves come from:
 - Axis Flipkart, 3.5% (and 3.5% when paying in rupees abroad): [Axis Bank credit card MITC](https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf)
 - Amex Platinum Travel, 3.5%: [American Express Schedule of Fees and Charges](https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/Schedule-of-Fee-and-Charges.pdf), updated 15 Nov 2026
 
-Time-limited benefits carry a date in `data.js`, `{until:'YYYY-MM-DD'}` or `{from:'YYYY-MM-DD'}`, and the app hides them by itself once the date passes. Offers in `OFFERS` also show on Deadlines until their last day. See the comment at the top of `data.js`.
+Time-limited benefits carry a date in `data.js`, `{until:'YYYY-MM-DD'}` or `{from:'YYYY-MM-DD'}`, and the app hides them by itself once the date passes. Offers in `OFFERS` also show on Deadlines until their last day, alongside the monthly or quarterly spend goals in `TARGETS`. The Deadlines screen builds a calendar file of reminders for the cards you picked. See the comment at the top of `data.js`.
 
 ## Check the data
 
@@ -44,4 +43,4 @@ After editing card data, run:
 node check.js
 ```
 
-It needs Node 18 or later and nothing else. It fails if a card ranked in "Which card?" is missing its details (line, fee, source, rewards, perks or charges), or if a time-limited offer has no valid date: every entry in `OFFERS` needs `until`, every date must be a real `YYYY-MM-DD` day, and a benefit row or pick that reads as time-limited ("offer", "0% forex", "to 31 Jan 2027") must carry a date. Expired offers and rows still marked "Not confirmed" are shown as warnings.
+It needs Node 18 or later and nothing else. It fails if a card ranked in "Which card?" is missing its details (line, fee, source, rewards, perks or charges), or if a time-limited offer has no valid date: every entry in `OFFERS` needs `until`, every date must be a real `YYYY-MM-DD` day, and a benefit row or pick that reads as time-limited ("offer", "0% forex", "to 31 Jan 2027") must carry a date. It also checks that each spend target names a known card and a month or quarter period, and that the calendar file builds. Expired offers and rows still marked "Not confirmed" are shown as warnings.
