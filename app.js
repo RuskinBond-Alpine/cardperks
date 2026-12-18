@@ -7,7 +7,7 @@ let S={name:'',banks:[],picked:[],done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // Drop saved banks and cards that are no longer listed.
 S.banks=S.banks.filter(b=>BANKS[b]);S.picked=S.picked.filter(i=>CARDS.some(c=>c.id===i));
-let ui={screen:S.name&&S.picked.length?'wallet':S.name?'pick':'name',open:'',sel:null,tab:'rewards',cat:'Dining',at:{},drop:false,err:''};
+let ui={screen:S.name&&S.picked.length?'wallet':'name',open:'',sel:null,tab:'rewards',cat:'Dining',at:{},drop:false,err:''};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));ui.saveFail=false}catch(e){ui.saveFail=true}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mine=()=>CARDS.filter(c=>S.picked.includes(c.id));
@@ -68,7 +68,7 @@ ${o?`<div class="options">${all.length>8?`<input id="q" type="search" placeholde
 ${(r=>r.length?`<h2 class="sub">${S.banks.length?'Add another bank':'Add your banks'}</h2><div class="banks">${r.map(b=>`<button class="bank" data-bank="${b}" style="--c:${BANKS[b]}">${bankLogo(b)}<small>${NAMES[b].replace(/ (Bank|Small Finance Bank|Card|Mahindra Bank)$/,'')}</small></button>`).join('')}</div>`:'')(Object.keys(BANKS).filter(b=>!S.banks.includes(b)))}
 <p class="mute credit">Card names partly from <a href="https://cardadvisor.in/data" target="_blank" rel="noopener">CardAdvisor</a> (CC BY 4.0).</p></main>
 <footer><button class="primary" data-go="wallet" ${n?'':'disabled'}>${n?`Show my ${n} card${n>1?'s':''}`:'Select at least one card'}</button></footer>`},
-wallet:()=>{const l=deadlines().filter(d=>d.lounge&&!S.done[d.id]);return `<header class="bar">${LOGO}<div><p class="mute">Hi, ${esc(S.name)}</p><h1>My cards</h1></div><button class="round" data-go="pick" aria-label="Add or remove cards">+</button></header>
+wallet:()=>{const l=deadlines().filter(d=>d.lounge&&!S.done[d.id]);return `<header class="bar">${LOGO}<div><button class="link hi" data-go="name" title="Change your name">Hi, ${esc(S.name)} ✎</button><h1>My cards</h1></div><button class="round" data-go="pick" aria-label="Add or remove cards">+</button></header>
 <main>${l.length?`<button class="banner" data-go="dates"><b>${daysTo(l[0].end)} days left to unlock lounge access</b><br>${l.map(d=>d.title).join(' · ')} ›</button>`:''}${mine().map(rowBtn).join('')}</main>${nav('wallet')}`},
 card:()=>{const c=CARDS.find(x=>x.id===ui.sel);return `<header><button class="link" data-go="wallet">‹ My cards</button></header><main>
 <div class="hero plastic" style="--c:${c.color};--k:${c.ink}"><i class="tile" style="view-transition-name:${vt(c.id)}">${bankLogo(c.bank)}</i><h1>${c.name}</h1><p>${c.fee||'Benefits not added yet'}</p><small>${NAMES[c.bank]}</small></div>

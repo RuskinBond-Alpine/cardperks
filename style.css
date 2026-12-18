@@ -127,3 +127,5 @@ html[data-vt=back]::view-transition-old(root){animation:c-in .45s var(--ease) re
 /* While a category or merchant changes, chips, the dropdown and the result glide to their new places */
 html[data-vt=swap] [style*="--vn"]{view-transition-name:var(--vn)}
 html[data-vt=swap]::view-transition-old(pick),html[data-vt=swap]::view-transition-old(next){animation:none;opacity:0}html[data-vt=swap]::view-transition-new(pick),html[data-vt=swap]::view-transition-new(next){animation:none}
+
+.link.hi{height:auto;font-weight:400;font-size:14px;text-align:left}
