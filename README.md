@@ -22,11 +22,13 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 | `app.js` | The app itself, no card facts |
 | `style.css` | Styles |
 | `sw.js` | Offline cache |
+| `cards-more.js` | Generated benefits for 275 more cards from CardAdvisor, see below |
+| `tools/import-cardadvisor.js` | Rebuilds `cards-more.js` |
 | `check.js` | Data check, see below |
 
 ## Card data
 
-Seven cards have full details: Axis Flipkart, ICICI Amazon Pay, ICICI Sapphiro, HSBC TravelOne, HSBC RuPay Cashback, Amex Platinum Travel and Scapia Federal. Each links its source on its card page. About 300 other cards are listed by name only, partly from [CardAdvisor](https://cardadvisor.in/data) (CC BY 4.0), and are left out of "Which card?".
+Seven cards have hand-checked details: Axis Flipkart, ICICI Amazon Pay, ICICI Sapphiro, HSBC TravelOne, HSBC RuPay Cashback, Amex Platinum Travel and Scapia Federal. Each links its source on its card page. 275 more cards get rewards, lounges, fees and forex from [CardAdvisor](https://cardadvisor.in/data)'s open dataset (CC BY 4.0), in `cards-more.js`. These are not yet ranked in "Which card?". To refresh them, run `node tools/import-cardadvisor.js` and then `node check.js`. About 40 Canara, IDBI, PNB and Union Bank cards are not in that dataset and still show "Benefits not added yet".
 
 Forex markups not shown on the card pages themselves come from:
 

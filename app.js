@@ -1,5 +1,5 @@
 const LOGO=`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#D3EBD9"/><rect x="18" y="14" width="34" height="23" rx="5" fill="#FAF8F2"/><rect x="11" y="24" width="36" height="26" rx="6" fill="#2F5D45"/><path d="M21 37l6 6 11-12" fill="none" stroke="#FAF8F2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-for(const [b,l] of Object.entries(LIST))for(const n of l.split('|'))CARDS.push(C(ALIAS[n]||(b+'-'+n).toLowerCase().replace(/[^a-z0-9+₹]+/g,'-'),b,n));
+for(const [b,l] of Object.entries(LIST))for(const n of l.split('|'))CARDS.push(C(ALIAS[n]||(b+'-'+n).toLowerCase().replace(/[^a-z0-9+₹]+/g,'-'),b,n,0,0,typeof MORE==='object'?MORE[n]:0));
 CARDS.sort((a,b)=>!!b.rewards-!!a.rewards||a.name.localeCompare(b.name));
 const KEY='cardperks-v1';
 let S={name:'',banks:[],picked:[],done:{}};
@@ -67,7 +67,7 @@ wallet:()=>{const l=deadlines().filter(d=>d.lounge&&!S.done[d.id]);return `<head
 card:()=>{const c=CARDS.find(x=>x.id===ui.sel);return `<header><button class="link" data-go="wallet">‹ My cards</button></header><main>
 <div class="hero" style="background:${c.color};color:${c.ink}"><h1>${c.name}</h1><p>${c.fee||'Benefits not added yet'}</p></div>
 ${c.rewards?`<div class="grid">${[['rewards','Rewards'],['perks','Perks'],['fees','Charges']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${ui.tab===k}" ${paint(c,ui.tab===k)}>${t}</button>`).join('')}</div>
-<div class="sheet"><dl>${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="mute">Checked ${c.checked||CHECKED}. <a href="${c.source[1]}" target="_blank" rel="noopener">Source: ${c.source[0]}</a></p></div>`
+<div class="sheet"><dl>${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl><p class="mute">Checked ${c.checked||CHECKED}. <a href="${c.source[1]}" target="_blank" rel="noopener">Source: ${c.source[0]}</a>${Object.values(SPEND).some(v=>v[2].some(x=>x[0]===c.id))?'':'. Confirm on the bank’s site before you rely on it. Not yet ranked in “Which card?”.'}</p></div>`
 :`<p class="mute">Check the bank’s website for this card. It is left out of “Which card?” until its details are added.</p>`}</main>${nav('wallet')}`},
 best:()=>{const [col,ink,list]=SPEND[ui.cat];
 const r=list.filter(x=>S.picked.includes(x[0])&&live(x[2])).map(x=>({c:CARDS.find(c=>c.id===x[0]),why:x[1]+(x[2]&&x[2].until?` Until ${nice(day(x[2].until))}.`:'')}));
