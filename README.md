@@ -1,4 +1,4 @@
-# cardperks
+# CardPerks
 
 A small web app for keeping track of the perks on Indian credit cards. Pick your banks and cards, then see each card's rewards, perks and charges, which card to use for a given spend ("Which card?"), and upcoming spend deadlines for lounge access and expiring offers.
 

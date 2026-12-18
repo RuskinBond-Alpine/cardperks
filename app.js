@@ -57,7 +57,7 @@ const nav=on=>`<nav style="view-transition-name:nav">${[['wallet','Wallet'],['be
 const vt=id=>'c-'+id.replace(/[^a-z0-9-]/gi,'_');
 const rowBtn=c=>`<button class="card" data-card="${c.id}" style="--c:${c.color};--k:${c.ink}"><i class="tile" ${c.id===ui.sel?`style="view-transition-name:${vt(c.id)}"`:''}>${bankLogo(c.bank)}</i><span><b>${c.name}</b><small>${c.line||'Benefits not added yet'}</small></span><em aria-hidden="true">›</em></button>`;
 const V={
-name:()=>`<main class="welcome">${LOGO}<h1>Welcome to cardperks</h1><p class="mute">See every perk on every card you own.</p>
+name:()=>`<main class="welcome">${LOGO}<h1>Welcome to CardPerks</h1><p class="mute">See every perk on every card you own.</p>
 <form id="f"><label for="who">What’s your name?</label><input id="who" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" maxlength="30" value="${esc(S.name)}"><p class="err" role="alert">${ui.err}</p><button class="primary">Continue</button></form></main>`,
 pick:()=>{const n=mine().length;return `<header><button class="link" data-go="name">‹ Back</button><h1>Choose your banks</h1><p class="mute">Tap a bank, then pick your cards.</p></header>
 <main>
