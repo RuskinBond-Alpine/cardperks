@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Data check for cardperks. Run: node check.js
 // Loads data.js and app.js with a stub browser, then checks that:
-//  1. every card ranked in "Which card?" exists and has full details
+//  1. every card ranked in "Which card?" (per category, or per merchant in its dropdown) exists and has full details
 //     (line, fee, source link, rewards, perks, charges);
 //  2. every time-limited offer has a valid date: each entry in OFFERS has
 //     `until`, every {until}/{from} is a real YYYY-MM-DD date, and benefit rows
@@ -44,7 +44,10 @@ for (const c of CARDS) if (!c.rewards) errors.push(`${c.name}: no benefits. Add 
 
 // 1. Ranked cards have details; ranked reasons that read as time-limited have a date.
 const ranked = new Set();
-for (const [cat, [, , list]] of Object.entries(SPEND)) {
+// A category's list is either ranked picks, or {merchant: ranked picks} for its "Where?" dropdown.
+const rankings = Object.entries(SPEND).flatMap(([cat, [, , all]]) => Array.isArray(all) ? [[cat, all]] : Object.entries(all).map(([m, l]) => [`${cat} (${m})`, l]));
+for (const [cat, list] of rankings) {
+  if (!Array.isArray(list) || !list.length) { errors.push(`${cat}: no ranked cards`); continue; }
   for (const [id, why, win] of list) {
     const c = byId.get(id), where = `${cat} → ${id}`;
     ranked.add(id);
@@ -94,7 +97,7 @@ try { const cal = ics(); if (cal && !/^BEGIN:VCALENDAR[\s\S]*END:VCALENDAR\s*$/.
 catch (e) { errors.push(`Calendar file fails to build: ${e.message}`); }
 
 const detailed = CARDS.filter(c => c.rewards).length;
-console.log(`Checked ${CARDS.length} cards (${detailed} with details), ${ranked.size} ranked, ${Object.keys(SPEND).length} spend categories, ${OFFERS.length} offers, ${TARGETS.length} spend targets.`);
+console.log(`Checked ${CARDS.length} cards (${detailed} with details), ${ranked.size} ranked, ${Object.keys(SPEND).length} spend categories (${rankings.length} rankings with merchants), ${OFFERS.length} offers, ${TARGETS.length} spend targets.`);
 for (const w of warnings) console.log('warning: ' + w);
 for (const e of errors) console.log('error:   ' + e);
 if (errors.length) { console.log(`${errors.length} problem(s) found.`); process.exit(1); }

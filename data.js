@@ -48,14 +48,35 @@ const SPEND={
 Amazon:['#FF9900',K,[['amazon','5% with Prime, 3% without.'],SC,FK1,RP1,SP]],
 Flipkart:['#1F6AE0',W,[['flipkart','5% cashback, up to ₹4,000 a quarter.'],SC,AZ1,RP1,SP]],
 Myntra:['#FF3F6C',K,[['flipkart','7.5% cashback, up to ₹4,000 a quarter.'],SC,AZ1,RP1,SP]],
-Dining:['#DB0011',W,[['rupay','10% back, up to ₹400 a month, shared with grocery.'],['flipkart','4% on Swiggy, 1% elsewhere.'],SC,AZ1,SP]],
-Grocery:['#DB0011',W,[['rupay','10% back, up to ₹400 a month, shared with dining.'],SC,AZ1,FK1,SP]],
-Flights:['#FF6B2C',K,[['flipkart','5% on Cleartrip. Compare fares first.'],['amazon','5% on Amazon Pay with Prime, 3% without.'],['scapia','About 4% in coins when booked in the Scapia app.'],['travelone','4 points per ₹100.'],RP1,SP]],
-Uber:['#000000',W,[['flipkart','4% cashback.'],SC,AZ1,RP1,SP]],
-Abroad:['#DB0011',W,[['rupay','0% forex and 5% back, where RuPay is accepted.',{until:'2027-01-31'}],['scapia','Zero forex markup.'],['amazon','1.99% forex markup and no cashback.'],['travelone','4 points per ₹100, 3.5% forex markup.'],['sapphiro','4 points per ₹100, 3.5% forex markup.']]],
-Other:['#5B3FD1',W,[SC,AZ1,FK1,RP1,['travelone','2 points per ₹100.'],['sapphiro','2 points per ₹100, about 0.5%.'],['amex','1 point per ₹50.']]],
-Movies:['#1E3329',W,[['sapphiro','BookMyShow buy 1 get 1, up to ₹500 off, twice a month. Needs ₹25,000 spend last quarter.'],['flipkart','4% at PVR.']]]};
-
+// A category whose list is {merchant: ranked list} shows a "Where?" dropdown. The first merchant is the default.
+Dining:['#DB0011',W,{
+ Swiggy:[['rupay','10% back as food delivery, up to ₹400 a month, shared with grocery.'],['flipkart','4% cashback on Swiggy.'],SC,AZ1,SP],
+ Zomato:[['rupay','10% back as food delivery, up to ₹400 a month, shared with grocery.'],SC,AZ1,FK1,SP],
+ 'Restaurant, paying at the table':[['rupay','10% back on dining, up to ₹400 a month, shared with grocery.'],SC,AZ1,FK1,SP]}],
+Grocery:['#DB0011',W,{
+ Blinkit:[['rupay','10% back on grocery, up to ₹400 a month, shared with dining.'],SC,AZ1,FK1,SP],
+ Zepto:[['rupay','10% back on grocery, up to ₹400 a month, shared with dining.'],SC,AZ1,FK1,SP],
+ 'Swiggy Instamart':[['rupay','10% back on grocery, up to ₹400 a month, shared with dining.'],SC,AZ1,FK1,SP],
+ BigBasket:[['rupay','10% back on grocery, up to ₹400 a month, shared with dining.'],SC,AZ1,FK1,SP],
+ 'Amazon Fresh':[['amazon','5% with Prime, 3% without, as an Amazon order.'],SC,FK1,RP1,SP],
+ 'Local store':[['rupay','10% back on grocery, up to ₹400 a month, shared with dining.'],SC,AZ1,FK1,SP]}],
+Flights:['#FF6B2C',K,{
+ Cleartrip:[['flipkart','5% cashback, up to ₹4,000 a quarter.'],SC,['travelone','4 points per ₹100.'],AZ1,RP1,SP],
+ MakeMyTrip:[SC,['travelone','4 points per ₹100.'],AZ1,FK1,RP1,SP],
+ Goibibo:[SC,['travelone','4 points per ₹100.'],AZ1,FK1,RP1,SP],
+ 'Amazon Pay':[['amazon','5% on flights with Prime, 3% without.'],SC,FK1,RP1,SP],
+ 'Scapia app':[['scapia','About 4% in coins when booked in the Scapia app.'],AZ1,FK1,RP1,SP],
+ 'Airline website':[SC,['travelone','4 points per ₹100.'],AZ1,FK1,RP1,SP]}],
+Cabs:['#000000',W,{
+ Uber:[['flipkart','4% cashback.'],SC,AZ1,RP1,SP],
+ Ola:[SC,AZ1,FK1,RP1,SP],
+ Rapido:[SC,AZ1,FK1,RP1,SP]}],
+'Foreign Travel':['#DB0011',W,[['rupay','0% forex and 5% back, where RuPay is accepted.',{until:'2027-01-31'}],['scapia','Zero forex markup.'],['amazon','1.99% forex markup and no cashback.'],['travelone','4 points per ₹100, 3.5% forex markup.'],['sapphiro','4 points per ₹100, 3.5% forex markup.']]],
+Shopping:['#5B3FD1',W,[SC,AZ1,FK1,RP1,['travelone','2 points per ₹100.'],['sapphiro','2 points per ₹100, about 0.5%.'],['amex','1 point per ₹50.']]],
+Movies:['#1E3329',W,{
+ BookMyShow:[['sapphiro','Buy 1 get 1, up to ₹500 off, twice a month. Needs ₹25,000 spend last quarter.'],SC,AZ1,FK1,RP1],
+ 'PVR INOX':[['flipkart','4% cashback at PVR.'],SC,AZ1,RP1,SP],
+ District:[SC,AZ1,FK1,RP1,SP]}]};
 // Time-limited offers. Each shows on Deadlines for people holding the card, until its last day.
 // Keep an offer's id unchanged once published: it remembers "Mark done".
 // The calendar reminder lands {remind} days before the last day (default 7).

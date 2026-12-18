@@ -6,7 +6,7 @@ let S={name:'',banks:[],picked:[],done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // Drop saved banks and cards that are no longer listed.
 S.banks=S.banks.filter(b=>BANKS[b]);S.picked=S.picked.filter(i=>CARDS.some(c=>c.id===i));
-let ui={screen:S.name&&S.picked.length?'wallet':S.name?'pick':'name',open:'',sel:null,tab:'rewards',cat:'Dining',err:''};
+let ui={screen:S.name&&S.picked.length?'wallet':S.name?'pick':'name',open:'',sel:null,tab:'rewards',cat:'Dining',at:{},drop:false,err:''};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));ui.saveFail=false}catch(e){ui.saveFail=true}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mine=()=>CARDS.filter(c=>S.picked.includes(c.id));
@@ -57,7 +57,7 @@ const nav=on=>`<nav style="view-transition-name:nav">${[['wallet','Wallet'],['be
 const vt=id=>'c-'+id.replace(/[^a-z0-9-]/gi,'_');
 const rowBtn=c=>`<button class="card" data-card="${c.id}" style="--c:${c.color};--k:${c.ink}"><i class="tile" ${c.id===ui.sel?`style="view-transition-name:${vt(c.id)}"`:''}>${bankLogo(c.bank)}</i><span><b>${c.name}</b><small>${c.line||'Benefits not added yet'}</small></span><em aria-hidden="true">›</em></button>`;
 const V={
-name:()=>`<main class="welcome">${LOGO}<h1>Welcome to cardperks</h1><p class="mute">See every perk on every card you own.</p>
+name:()=>`<main class="welcome">${LOGO}<h1>Welcome to CardPerks</h1><p class="mute">See every perk on every card you own.</p>
 <form id="f"><label for="who">What’s your name?</label><input id="who" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" maxlength="30" value="${esc(S.name)}"><p class="err" role="alert">${ui.err}</p><button class="primary">Continue</button></form></main>`,
 pick:()=>{const n=mine().length;return `<header><button class="link" data-go="name">‹ Back</button><h1>Choose your banks</h1><p class="mute">Tap a bank, then pick your cards.</p></header>
 <main>
@@ -74,11 +74,15 @@ card:()=>{const c=CARDS.find(x=>x.id===ui.sel);return `<header><button class="li
 ${c.rewards?`<div class="grid">${[['rewards','Rewards'],['perks','Perks'],['fees','Charges']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${ui.tab===k}" ${paint(c,ui.tab===k)}>${t}</button>`).join('')}</div>
 <div class="sheet"><dl>${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${siteLogo(a)}<span>${a}</span></dt><dd>${b}</dd></div>`).join('')}</dl><p class="mute">Checked ${c.checked||CHECKED}. <a href="${c.source[1]}" target="_blank" rel="noopener">Source: ${c.source[0]}</a>${Object.values(SPEND).some(v=>v[2].some(x=>x[0]===c.id))?'':'. Confirm on the bank’s site before you rely on it. Not yet ranked in “Which card?”.'}</p></div>`
 :`<p class="mute">Check the bank’s website for this card. It is left out of “Which card?” until its details are added.</p>`}</main>${nav('wallet')}`},
-best:()=>{const [col,ink,list]=SPEND[ui.cat];
+best:()=>{const [col,ink,all]=SPEND[ui.cat],where=Array.isArray(all)?null:Object.keys(all),at=where&&(where.includes(ui.at[ui.cat])?ui.at[ui.cat]:where[0]),list=at?all[at]:all;
 const r=list.filter(x=>S.picked.includes(x[0])&&live(x[2])).map(x=>({c:CARDS.find(c=>c.id===x[0]),why:x[1]+(x[2]&&x[2].until?` Until ${nice(day(x[2].until))}.`:'')}));
-return `<header><h1>What are you paying for?</h1></header><main><div class="grid">${Object.entries(SPEND).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${ui.cat===k}" ${paint({color:v[0],ink:v[1]},ui.cat===k)}>${catIcon(k)}<span>${k}</span></button>`).join('')}</div>
-${r[0]?`<div class="hero plastic" style="--c:${r[0].c.color};--k:${r[0].c.ink}"><i class="tile">${bankLogo(r[0].c.bank)}</i><p>Use this card</p><h2>${r[0].c.name}</h2><p>${r[0].why}</p></div>`:`<div class="sheet"><p>None of your cards has a listed benefit here.</p></div>`}
-${r[1]?`<div class="sheet next">${bankLogo(r[1].c.bank)}<span><p class="mute">Next best</p><p><b>${r[1].c.name}.</b> ${r[1].why}</p></span></div>`:''}</main>${nav('best')}`},
+// The "Where?" dropdown sits right under the row of the chosen category, across the grid.
+const keys=Object.keys(SPEND),row=Math.min(Math.ceil((keys.indexOf(ui.cat)+1)/3)*3,keys.length)-1,mark=m=>siteLogo(m)||catIcon(ui.cat);
+const drop=where?`<div class="where" style="--vn:where"><button class="drop" data-drop aria-expanded="${!!ui.drop}"><span class="mute">Where?</span>${mark(at)}<b>${esc(at)}</b><em class="chev" aria-hidden="true">›</em></button>
+${ui.drop?`<div class="options">${where.map(m=>`<button class="opt" data-at="${esc(m)}" aria-pressed="${m===at}"><span class="m">${mark(m)}${esc(m)}</span><span>${m===at?'✓':''}</span></button>`).join('')}</div>`:''}</div>`:'';
+return `<header><h1>What are you paying for?</h1></header><main><div class="grid">${keys.map((k,i)=>`<button class="chip" data-cat="${k}" style="--vn:chip${i}" aria-pressed="${ui.cat===k}" ${paint({color:SPEND[k][0],ink:SPEND[k][1]},ui.cat===k)}>${catIcon(k)}<span>${k}</span></button>${i===row?drop:''}`).join('')}</div>
+${r[0]?`<div class="hero plastic" style="--vn:pick;--c:${r[0].c.color};--k:${r[0].c.ink}"><i class="tile">${bankLogo(r[0].c.bank)}</i><p>Use this card</p><h2>${r[0].c.name}</h2><p>${r[0].why}</p></div>`:`<div class="sheet"><p>None of your cards has a listed benefit here.</p></div>`}
+${r[1]?`<div class="sheet next" style="--vn:next">${bankLogo(r[1].c.bank)}<span><p class="mute">Next best</p><p><b>${r[1].c.name}.</b> ${r[1].why}</p></span></div>`:''}</main>${nav('best')}`},
 dates:()=>{const l=deadlines(),cal=calHref();return `<header><h1>Deadlines</h1><p class="mute">What to do, and by when</p></header><main>
 ${l.map(d=>{const c=CARDS.find(x=>x.id===d.card),on=!!S.done[d.id];return `<div class="due" ${paint(c,on)}>${bankLogo(c.bank)}<span><b>${d.title}</b><small>${d.note}. ${nice(d.end)}, ${daysTo(d.end)} days left.</small></span><button data-done="${d.id}" aria-pressed="${on}">${on?'Done ✓':'Mark done'}</button></div>`}).join('')||'<p>Nothing due for your cards.</p>'}
 ${cal?`<a class="primary" href="${cal}" download="cardperks-reminders.ics">Add reminders to Calendar</a>`:''}</main>${nav('dates')}`}};
@@ -115,7 +119,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.pick){S.picked=flip(S.picked,d.pick)}
  else if(d.card){ui.sel=d.card;const i=t.querySelector('.tile');if(i)i.style.viewTransitionName=vt(d.card);ui.tab='rewards';ui.screen='card';fx='screen'}
  else if(d.tab){if(d.tab===ui.tab)return;ui.tab=d.tab;fx='tab'}
- else if(d.cat){if(d.cat===ui.cat)return;ui.cat=d.cat;fx='cat'}
+ else if(d.cat){if(d.cat===ui.cat)return;ui.cat=d.cat;ui.drop=false;fx='cat'}
+ else if('drop' in d){ui.drop=!ui.drop;fx='open'}
+ else if('at' in d){ui.drop=false;fx=ui.at[ui.cat]===d.at?'open':'at';ui.at[ui.cat]=d.at}
  else if(d.done){S.done[d.done]=!S.done[d.done]}
  else return;
  save();draw(fx)});
