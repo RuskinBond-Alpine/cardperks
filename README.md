@@ -29,14 +29,23 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 
 ## Card data
 
-Seven cards have hand-checked details: Axis Flipkart, ICICI Amazon Pay, ICICI Sapphiro, HSBC TravelOne, HSBC RuPay Cashback, Amex Platinum Travel and Scapia Federal. Each links its source on its card page. 275 more cards get rewards, lounges, fees and forex from [CardAdvisor](https://cardadvisor.in/data)'s open dataset (CC BY 4.0), in `cards-more.js`. These are not yet ranked in "Which card?". To refresh them, run `node tools/import-cardadvisor.js` and then `node check.js`. Only cards with benefits are listed: `node check.js` fails on a listed card without them. Canara, IDBI, PNB and Union Bank cards were dropped (18 Dec 2026) because CardAdvisor has no data for them.
+The app lists 282 cards. Seven of them are ranked in "Which card?": Axis Flipkart, ICICI Amazon Pay, ICICI Sapphiro, HSBC TravelOne, HSBC RuPay Cashback, Amex Platinum Travel and Scapia Federal. Their details are in `data.js`, and each card page links to its source.
 
-Forex markups not shown on the card pages themselves come from:
+The other 275 cards come from [CardAdvisor](https://cardadvisor.in/data)'s open dataset (CC BY 4.0) and are stored in `cards-more.js`. They show rewards, lounges, fees and forex, but are not ranked in "Which card?" yet. To update them, run:
 
-- Axis Flipkart, 3.5% (and 3.5% when paying in rupees abroad): [Axis Bank credit card MITC](https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf)
+```sh
+node tools/import-cardadvisor.js
+node check.js
+```
+
+Every listed card must have benefits, and `node check.js` fails if one doesn't. Canara, IDBI, PNB and Union Bank cards were removed on 18 Dec 2026 because CardAdvisor has no data for them.
+
+Two forex markups come from the bank's own documents:
+
+- Axis Flipkart, 3.5%, also when you pay in rupees abroad: [Axis Bank credit card MITC](https://www.axis.bank.in/docs/default-source/default-document-library/mitc-credit-cards.pdf)
 - Amex Platinum Travel, 3.5%: [American Express Schedule of Fees and Charges](https://www.americanexpress.com/content/dam/amex/in/legal-disclosures/Schedule-of-Fee-and-Charges.pdf), updated 15 Nov 2026
 
-Time-limited benefits carry a date in `data.js`, `{until:'YYYY-MM-DD'}` or `{from:'YYYY-MM-DD'}`, and the app hides them by itself once the date passes. Offers in `OFFERS` also show on Deadlines until their last day, alongside the monthly or quarterly spend goals in `TARGETS`. The Deadlines screen builds a calendar file of reminders for the cards you picked. See the comment at the top of `data.js`.
+Some benefits only last for a while. In `data.js`, give them an end date with `{until:'YYYY-MM-DD'}` or a start date with `{from:'YYYY-MM-DD'}`, and the app hides them outside those dates. Offers in `OFFERS` and the monthly or quarterly spend goals in `TARGETS` also appear on the Deadlines screen, which can make a calendar file of reminders for the cards you picked. The comment at the top of `data.js` explains the format.
 
 ## Check the data
 
