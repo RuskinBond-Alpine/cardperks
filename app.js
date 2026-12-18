@@ -6,7 +6,7 @@ let S={name:'',banks:[],picked:[],done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 // Drop saved banks and cards that are no longer listed.
 S.banks=S.banks.filter(b=>BANKS[b]);S.picked=S.picked.filter(i=>CARDS.some(c=>c.id===i));
-let ui={screen:S.name&&S.picked.length?'wallet':S.name?'pick':'name',open:'',sel:null,tab:'rewards',cat:'Dining',err:''};
+let ui={screen:S.name&&S.picked.length?'wallet':S.name?'pick':'name',open:'',sel:null,tab:'rewards',cat:'Dining',at:{},err:''};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));ui.saveFail=false}catch(e){ui.saveFail=true}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mine=()=>CARDS.filter(c=>S.picked.includes(c.id));
@@ -74,9 +74,10 @@ card:()=>{const c=CARDS.find(x=>x.id===ui.sel);return `<header><button class="li
 ${c.rewards?`<div class="grid">${[['rewards','Rewards'],['perks','Perks'],['fees','Charges']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${ui.tab===k}" ${paint(c,ui.tab===k)}>${t}</button>`).join('')}</div>
 <div class="sheet"><dl>${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${siteLogo(a)}<span>${a}</span></dt><dd>${b}</dd></div>`).join('')}</dl><p class="mute">Checked ${c.checked||CHECKED}. <a href="${c.source[1]}" target="_blank" rel="noopener">Source: ${c.source[0]}</a>${Object.values(SPEND).some(v=>v[2].some(x=>x[0]===c.id))?'':'. Confirm on the bank’s site before you rely on it. Not yet ranked in “Which card?”.'}</p></div>`
 :`<p class="mute">Check the bank’s website for this card. It is left out of “Which card?” until its details are added.</p>`}</main>${nav('wallet')}`},
-best:()=>{const [col,ink,list]=SPEND[ui.cat];
+best:()=>{const [col,ink,all]=SPEND[ui.cat],where=Array.isArray(all)?null:Object.keys(all),at=where&&(where.includes(ui.at[ui.cat])?ui.at[ui.cat]:where[0]),list=at?all[at]:all;
 const r=list.filter(x=>S.picked.includes(x[0])&&live(x[2])).map(x=>({c:CARDS.find(c=>c.id===x[0]),why:x[1]+(x[2]&&x[2].until?` Until ${nice(day(x[2].until))}.`:'')}));
 return `<header><h1>What are you paying for?</h1></header><main><div class="grid">${Object.entries(SPEND).map(([k,v])=>`<button class="chip" data-cat="${k}" aria-pressed="${ui.cat===k}" ${paint({color:v[0],ink:v[1]},ui.cat===k)}>${catIcon(k)}<span>${k}</span></button>`).join('')}</div>
+${where?`<label class="where"><span class="mute">Where?</span>${siteLogo(at)}<select id="at" aria-label="Where are you paying?">${where.map(m=>`<option ${m===at?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`:''}
 ${r[0]?`<div class="hero plastic" style="--c:${r[0].c.color};--k:${r[0].c.ink}"><i class="tile">${bankLogo(r[0].c.bank)}</i><p>Use this card</p><h2>${r[0].c.name}</h2><p>${r[0].why}</p></div>`:`<div class="sheet"><p>None of your cards has a listed benefit here.</p></div>`}
 ${r[1]?`<div class="sheet next">${bankLogo(r[1].c.bank)}<span><p class="mute">Next best</p><p><b>${r[1].c.name}.</b> ${r[1].why}</p></span></div>`:''}</main>${nav('best')}`},
 dates:()=>{const l=deadlines(),cal=calHref();return `<header><h1>Deadlines</h1><p class="mute">What to do, and by when</p></header><main>
@@ -106,6 +107,7 @@ function draw(fx=''){
  t.finished.finally(()=>{if(root.dataset.vt===dir)delete root.dataset.vt});
 }
 document.addEventListener('input',e=>{if(e.target.id==='q'){ui.q=e.target.value;filter()}});
+document.addEventListener('change',e=>{if(e.target.id==='at'){ui.at[ui.cat]=e.target.value;draw('cat')}});
 document.addEventListener('submit',e=>{e.preventDefault();const v=document.getElementById('who').value.trim();
  let fx='';if(!v){ui.err='Enter your name to continue.'}else{S.name=v;ui.err='';save();ui.screen=S.picked.length?'wallet':'pick';fx='screen'}draw(fx)});
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;let fx='';
