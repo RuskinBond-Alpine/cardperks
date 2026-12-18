@@ -1,0 +1,10 @@
+/* Look A: Mint. The current cardperks colours, softened, with paper-light depth. */
+:root{color-scheme:light;--bg:#F6F4EC;--surface:#fff;--ink:#1E3329;--mute:#5A6E63;--line:#E2EADF;--field-line:#B9CFC0;--accent:#2F5D45;--on-accent:#fff;--soft:#D3EBD9;
+ --nav:rgba(246,244,236,.86);--nav-on:#fff;--pill:#2F5D45;--head:'Space Grotesk',-apple-system,sans-serif;--body:Inter,-apple-system,sans-serif;
+ --r:18px;--shadow:0 1px 2px rgba(30,51,41,.05),0 8px 22px -12px rgba(30,51,41,.22);--row-border:1px solid rgba(47,93,69,.08)}
+nav{margin:0 12px calc(10px + env(safe-area-inset-bottom,0px));padding:6px;border:1px solid rgba(47,93,69,.1);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px -12px rgba(30,51,41,.35)}
+.pill{border-radius:16px}
+.opt[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+@keyframes a-in{from{opacity:0;transform:translateX(28px)}}@keyframes a-out{to{opacity:0;transform:translateX(-28px)}}
+html[data-vt=fwd]::view-transition-old(root){animation:a-out .22s ease-in both}html[data-vt=fwd]::view-transition-new(root){animation:a-in .38s .06s cubic-bezier(.2,.8,.2,1) both}
+html[data-vt=back]::view-transition-old(root){animation:a-in .22s ease-in reverse both}html[data-vt=back]::view-transition-new(root){animation:a-out .38s .06s cubic-bezier(.2,.8,.2,1) reverse both}

@@ -1,0 +1,19 @@
+/* Look B: Night. Dark wallet where each card row is a small piece of plastic in the bank's colour. */
+:root{color-scheme:dark;--bg:#0E1012;--surface:#17191D;--ink:#F3F1EC;--mute:#9BA1A8;--line:#262A30;--accent:#F3F1EC;--on-accent:#111316;--accent-text:#F3F1EC;--soft:#1F2328;--bad:#FF8A80;
+ --nav:rgba(14,16,18,.82);--nav-on:#111316;--pill:#F3F1EC;--head:Manrope,-apple-system,sans-serif;--body:Inter,-apple-system,sans-serif;--track:-.01em;
+ --r:18px;--shadow:none;--row-border:1px solid #23272D;--banner:linear-gradient(120deg,#2A2418,#1A1D22);--banner-ink:#F3E6C8;--t-move:.5s}
+body{background:radial-gradient(120% 60% at 50% -10%,#1C2026,transparent 60%),var(--bg)}
+nav{backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid #1E2227}
+.welcome>svg rect:first-child{fill:#1F2328}
+/* Wallet rows become card faces */
+.card{min-height:84px;padding:14px 16px;border:0;color:var(--k);background:radial-gradient(90% 120% at 100% 0%,rgba(255,255,255,.2),transparent 55%),linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 62%,#000));box-shadow:0 12px 24px -14px color-mix(in srgb,var(--c) 70%,#000),inset 0 0 0 1px rgba(255,255,255,.08)}
+.card small,.card em{color:inherit;opacity:.8}
+.card .tile{box-shadow:none}
+.chip[aria-pressed=false],.chip:not([style]){color:var(--ink)}
+.opt{color:var(--ink)}.x,.bank small{color:var(--ink)}
+dd{color:#fff}.sheet{background:#15171A}
+dt .sl:not(.badge),.chip .sl:not(.badge){background:#fff;padding:2px}
+@keyframes b-in{from{opacity:0;transform:scale(1.04)}}@keyframes b-out{to{opacity:0;transform:scale(.96)}}
+html[data-vt=fwd]::view-transition-old(root){animation:b-out .3s ease-in both}html[data-vt=fwd]::view-transition-new(root){animation:b-in .45s .05s cubic-bezier(.2,.8,.2,1) both}
+html[data-vt=back]::view-transition-old(root){animation:b-in .3s ease-in reverse both}html[data-vt=back]::view-transition-new(root){animation:b-out .45s .05s cubic-bezier(.2,.8,.2,1) reverse both}
+.bank img{width:36px;height:36px;padding:4px;border-radius:10px;background:#fff}

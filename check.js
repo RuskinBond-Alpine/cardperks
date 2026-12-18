@@ -12,7 +12,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const stub = () => new Proxy(function () {}, { get: (t, k) => k === Symbol.toPrimitive ? () => '' : stub(), apply: () => stub() });
 const ctx = { document: stub(), localStorage: { getItem: () => null, setItem() {} }, navigator: {}, location: { protocol: 'file:' }, console, TextEncoder, TextDecoder };
 vm.createContext(ctx);
-const src = ['data.js', 'cards-more.js', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;\n');
+const src = ['data.js', 'cards-more.js', 'logos.js', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, f), 'utf8')).join('\n;\n');
 vm.runInContext(src + '\n;globalThis.__data={CARDS,SPEND,OFFERS,TARGETS,S,deadlines,ics};', ctx, { filename: 'data.js+app.js' });
 const { CARDS, SPEND, OFFERS, TARGETS, S, deadlines, ics } = ctx.__data;
 
