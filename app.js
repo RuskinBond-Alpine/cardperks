@@ -4,6 +4,8 @@ CARDS.sort((a,b)=>!!b.rewards-!!a.rewards||a.name.localeCompare(b.name));
 const KEY='cardperks-v1';
 let S={name:'',banks:[],picked:[],done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+// Drop saved banks and cards that are no longer listed.
+S.banks=S.banks.filter(b=>BANKS[b]);S.picked=S.picked.filter(i=>CARDS.some(c=>c.id===i));
 let ui={screen:S.name&&S.picked.length?'wallet':S.name?'pick':'name',open:'',sel:null,tab:'rewards',cat:'Dining',err:''};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));ui.saveFail=false}catch(e){ui.saveFail=true}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
