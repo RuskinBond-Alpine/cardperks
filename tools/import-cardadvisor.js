@@ -137,6 +137,8 @@ async function load(dir, f) {
     out[n] = {
       line: line(c), fee: fee(c), checked: nice(cards.asOf), source: ['CardAdvisor', c.url],
       rewards: rewards(c), perks: perks(c, loungeBy.get(c.cardKey)), fees: fees(c),
+      // Raw earn rates for "Which card?" (rank.js): [category, % back, reward type, monthly cap in ₹, merchants, short label].
+      earn: c.rewards.map(r => r.merchants ? [r.category, r.ratePct, r.rewardType, r.monthlyCapRs, r.merchants, short(r.merchants)] : [r.category, r.ratePct, r.rewardType, r.monthlyCapRs, null]), forex: c.forexMarkupPct,
     };
   }
   const body = Object.entries(out).map(([n, v]) => `${JSON.stringify(n)}:${JSON.stringify(v)}`).join(',\n');

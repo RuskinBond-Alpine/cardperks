@@ -1,6 +1,7 @@
 const LOGO=`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/><rect x="14" y="12" width="36" height="24" rx="5" fill="#E7EFFE" transform="rotate(-12 32 24)"/><rect x="14" y="18" width="36" height="24" rx="5" fill="#7FAEFB" transform="rotate(-5 32 30)"/><rect x="13" y="26" width="38" height="25" rx="5.5" fill="#0B63F6"/><rect x="18" y="32" width="8" height="6" rx="1.5" fill="#fff" opacity=".9"/><rect x="18" y="43" width="18" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg>`;
 for(const [b,l] of Object.entries(LIST))for(const n of l.split('|'))CARDS.push(C(ALIAS[n]||(b+'-'+n).toLowerCase().replace(/[^a-z0-9+₹]+/g,'-'),b,n,0,0,typeof MORE==='object'?MORE[n]:0));
 CARDS.sort((a,b)=>!!b.rewards-!!a.rewards||a.name.localeCompare(b.name));
+rankMore(CARDS);
 const KEY='cardperks-v1';
 let S={name:'',banks:[],picked:[],done:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
@@ -72,10 +73,10 @@ wallet:()=>{const l=deadlines().filter(d=>d.lounge&&!S.done[d.id]);return `<head
 card:()=>{const c=CARDS.find(x=>x.id===ui.sel);return `<header><button class="link" data-go="wallet">‹ My cards</button></header><main>
 <div class="hero plastic" style="--c:${c.color};--k:${c.ink}"><i class="tile" style="view-transition-name:${vt(c.id)}">${bankLogo(c.bank)}</i><h1>${c.name}</h1><p>${c.fee||'Benefits not added yet'}</p><small>${NAMES[c.bank]}</small></div>
 ${c.rewards?`<div class="grid">${[['rewards','Rewards'],['perks','Perks'],['fees','Charges']].map(([k,t])=>`<button class="chip" data-tab="${k}" aria-pressed="${ui.tab===k}" ${paint(c,ui.tab===k)}>${t}</button>`).join('')}</div>
-<div class="sheet"><dl>${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${siteLogo(a)}<span>${a}</span></dt><dd>${b}</dd></div>`).join('')}</dl><p class="mute">Checked ${c.checked||CHECKED}. <a href="${c.source[1]}" target="_blank" rel="noopener">Source: ${c.source[0]}</a>${Object.values(SPEND).some(v=>v[2].some(x=>x[0]===c.id))?'':'. Confirm on the bank’s site before you rely on it. Not yet ranked in “Which card?”.'}</p></div>`
+<div class="sheet"><dl>${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${siteLogo(a)}<span>${a}</span></dt><dd>${b}</dd></div>`).join('')}</dl><p class="mute">Checked ${c.checked||CHECKED}. <a href="${c.source[1]}" target="_blank" rel="noopener">Source: ${c.source[0]}</a>${c.earn?'. Confirm on the bank’s site before you rely on it.':''}</p></div>`
 :`<p class="mute">Check the bank’s website for this card. It is left out of “Which card?” until its details are added.</p>`}</main>${nav('wallet')}`},
 best:()=>{const [col,ink,all]=SPEND[ui.cat],where=Array.isArray(all)?null:Object.keys(all),at=where&&(where.includes(ui.at[ui.cat])?ui.at[ui.cat]:where[0]),list=at?all[at]:all;
-const r=list.filter(x=>S.picked.includes(x[0])&&live(x[2])).map(x=>({c:CARDS.find(c=>c.id===x[0]),why:x[1]+(x[2]&&x[2].until?` Until ${nice(day(x[2].until))}.`:'')}));
+const r=list.filter(x=>S.picked.includes(x[0])&&live(x[3])).map(x=>({c:CARDS.find(c=>c.id===x[0]),why:x[1]+(x[3]&&x[3].until?` Until ${nice(day(x[3].until))}.`:'')}));
 // The "Where?" dropdown sits right under the row of the chosen category, across the grid.
 const keys=Object.keys(SPEND),row=Math.min(Math.ceil((keys.indexOf(ui.cat)+1)/3)*3,keys.length)-1,mark=m=>siteLogo(m)||catIcon(ui.cat);
 const drop=where?`<div class="where" style="--vn:where"><button class="drop" data-drop aria-expanded="${!!ui.drop}"><span class="mute">Where?</span>${mark(at)}<b>${esc(at)}</b><em class="chev" aria-hidden="true">›</em></button>

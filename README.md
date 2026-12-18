@@ -23,15 +23,26 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 | `style.css` | Styles, including screen transitions (View Transitions where the browser has them) |
 | `logos.js`, `logos/` | Bank marks (from [indian-banks](https://github.com/praveenpuglia/indian-banks), Amex from Simple Icons) and merchant logos (from [Simple Icons](https://simpleicons.org), CC0). Brands without one get a lettered badge in `logos.js` |
 | `sw.js` | Offline cache |
-| `cards-more.js` | Generated benefits for 275 more cards from CardAdvisor, see below |
+| `cards-more.js` | Generated benefits and earn rates for 275 more cards from CardAdvisor, see below |
+| `rank.js` | Places the CardAdvisor cards in "Which card?", next to the picks in `data.js` |
 | `tools/import-cardadvisor.js` | Rebuilds `cards-more.js` |
 | `check.js` | Data check, see below |
 
 ## Card data
 
-The app lists 282 cards. Seven of them are ranked in "Which card?": Axis Flipkart, ICICI Amazon Pay, ICICI Sapphiro, HSBC TravelOne, HSBC RuPay Cashback, Amex Platinum Travel and Scapia Federal. Their details are in `data.js`, and each card page links to its source.
+The app lists 282 cards. Seven of them have details written in `data.js`: Axis Flipkart, ICICI Amazon Pay, ICICI Sapphiro, HSBC TravelOne, HSBC RuPay Cashback, Amex Platinum Travel and Scapia Federal. Each card page links to its source.
 
-The other 275 cards come from [CardAdvisor](https://cardadvisor.in/data)'s open dataset (CC BY 4.0) and are stored in `cards-more.js`. They show rewards, lounges, fees and forex, but are not ranked in "Which card?" yet. To update them, run:
+The other 275 cards come from [CardAdvisor](https://cardadvisor.in/data)'s open dataset (CC BY 4.0) and are stored in `cards-more.js`. They show rewards, lounges, fees and forex.
+
+"Which card?" ranks every card that earns something in the chosen category. The seven cards' picks in `SPEND` each carry a rough % back. `rank.js` adds the CardAdvisor cards using CardAdvisor's own % estimates and sorts each list by %:
+
+- A rate tied to merchants counts only where it names that merchant (for example "Swiggy, Zomato" counts for Swiggy and Zomato). Merchants after "excludes" or "except" are skipped.
+- A general category rate counts for: online shopping on Amazon, Flipkart and Myntra; dining for Swiggy, Zomato and restaurants; grocery for every grocery merchant, including Blinkit, Zepto and Instamart; travel for every flight option.
+- Cabs and Movies use merchant rates only, plus the base rate. Shopping uses the base rate, as everyday spending.
+- Foreign Travel scores what you get back minus the forex markup with GST. Cards whose markup isn't published are assumed to charge 3.5%.
+- Monthly caps are shown in the reason but don't lower the rank.
+
+To update the CardAdvisor cards, run:
 
 ```sh
 node tools/import-cardadvisor.js
