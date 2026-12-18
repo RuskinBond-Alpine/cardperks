@@ -145,5 +145,5 @@ async function load(dir, f) {
     `// CardAdvisor (https://cardadvisor.in/data), CC BY 4.0. Do not edit by hand: re-run the script.\n` +
     `// Keyed by the card name in data.js LIST. Hand-written cards in data.js CARDS are not affected.\n` +
     `const MORE={\n${body}\n};\n`);
-  console.log(`Wrote ${Object.keys(out).length} cards to cards-more.js. Not in CardAdvisor: ${missing.length}${missing.length ? ' (' + missing.join(', ') + ')' : ''}.`);
+  console.log(`Wrote ${Object.keys(out).length} cards to cards-more.js. Not in CardAdvisor: ${missing.length}${missing.length ? ' (' + missing.join(', ') + '). Remove these from LIST in data.js, or hand-write them in CARDS' : ''}.`);
 })().catch(e => { console.error(e.message); process.exit(1); });

@@ -39,6 +39,9 @@ function checkWindow(w, where) {
 const seen = new Set();
 for (const c of CARDS) { if (seen.has(c.id)) errors.push(`Duplicate card id "${c.id}"`); seen.add(c.id); }
 
+// Every listed card must show benefits: cards without them are removed from LIST, not shown empty.
+for (const c of CARDS) if (!c.rewards) errors.push(`${c.name}: no benefits. Add them, or remove it from LIST in data.js`);
+
 // 1. Ranked cards have details; ranked reasons that read as time-limited have a date.
 const ranked = new Set();
 for (const [cat, [, , list]] of Object.entries(SPEND)) {
