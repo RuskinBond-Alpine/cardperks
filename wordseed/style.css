@@ -1,0 +1,94 @@
+:root{
+  --ink:#2b3357; --ink-2:#565e85; --line:#2b335722; --card:#fffdfe; --wash:#eef3fc; --accent:#eb98d8;
+  --word:"Gentium Book Plus",Gentium,Georgia,serif; --ui:"Familjen Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{font:400 16px/1.5 var(--ui);color:var(--ink);background:linear-gradient(#d3e7fa 0%,#e6ecfb 38%,#fbe6ee 78%,#fdeedd 100%) fixed}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#scene{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#scene:active{cursor:grabbing}
+#scene.hot{cursor:pointer}
+
+/* labels that float over the map */
+#labels{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.lb{position:absolute;left:0;top:0;border:0;background:none;padding:4px 6px;white-space:nowrap;pointer-events:auto;will-change:transform;
+  opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+  text-shadow:0 0 3px #f6f3fc,0 0 3px #f6f3fc,0 0 8px #f6f3fc,0 0 12px #f6f3fc}
+.lb.on{opacity:1;visibility:visible}
+.lb.group{font:600 19px/1.2 var(--ui)}
+.lb.word{font:400 16px/1.2 var(--word)}
+.lb.word:hover,.lb.group:hover{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:3px;text-underline-offset:3px}
+.lb.word.hover{font-weight:700}
+.lb.step{pointer-events:none;font:italic 400 17px/1.15 var(--word);text-align:left}
+.lb.step small{display:block;font:500 13px/1.2 var(--ui);color:var(--ink-2)}
+.lb.step.final{font:700 24px/1.1 var(--word)}
+
+header{position:fixed;inset:0 0 auto;display:flex;gap:12px;align-items:center;padding:14px 20px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{font:700 25px/1 var(--word);text-decoration:none;margin-right:auto;padding:8px 0}
+.search{position:relative;width:min(340px,48vw)}
+.search input{width:100%;height:44px;border:1px solid var(--line);border-radius:22px;padding:0 18px;background:var(--card);-webkit-appearance:none;appearance:none}
+.search input::placeholder{color:var(--ink-2);opacity:1}
+#results{position:absolute;z-index:5;top:50px;left:0;right:0;margin:0;padding:6px;list-style:none;background:var(--card);border-radius:14px;box-shadow:0 10px 30px #2b335726;max-height:60vh;overflow:auto}
+#results li{padding:8px 12px;border-radius:9px;cursor:pointer;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+#results li b{font:700 18px/1.3 var(--word)}
+#results li span{color:var(--ink-2);font-size:14px;text-align:right}
+#results li[aria-selected=true],#results li:hover{background:var(--wash)}
+#results li.none{cursor:default;background:none;color:var(--ink-2)}
+.btn{height:44px;border:0;border-radius:22px;padding:0 20px;background:var(--ink);color:#fff;font-weight:500;white-space:nowrap}
+.btn:hover{background:#3b4474}
+.btn.soft{background:var(--wash);color:var(--ink)}
+.btn.soft:hover{background:#dfe8f8}
+
+#hint{position:fixed;left:20px;bottom:18px;max-width:430px;pointer-events:none;transition:opacity .3s}
+#hint h1{font:400 21px/1.25 var(--word);margin:0 0 4px;text-wrap:balance}
+#hint p{margin:0;font-size:15px;color:var(--ink-2);text-wrap:pretty}
+.busy #hint,.near #hint{opacity:0;visibility:hidden}
+#fail{position:fixed;top:130px;left:20px;max-width:min(620px,calc(100vw - 40px));max-height:calc(100vh - 260px);overflow:auto}
+
+/* reading panel */
+#panel{position:fixed;z-index:2;top:76px;right:20px;bottom:20px;width:380px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c3cce4 transparent;background:var(--card);border-radius:20px;padding:20px 24px 28px;box-shadow:0 14px 44px #2b33571f}
+#panel:focus{outline:none}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:-4px -8px 12px}
+.link{border:0;background:none;min-height:40px;padding:4px 8px;border-radius:10px;display:inline-flex;gap:8px;align-items:center;font-weight:500}
+.link:hover{background:var(--wash)}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+#panel h2{font:700 46px/1.05 var(--word);margin:0;overflow-wrap:anywhere;text-wrap:balance}
+#panel h2.area{font-size:34px}
+#panel h3{font:600 16px/1.3 var(--ui);margin:28px 0 10px}
+.lede{margin:8px 0 0;color:var(--ink-2);text-wrap:pretty}
+.story{font:400 19px/1.5 var(--word);margin:18px 0 0;text-wrap:pretty}
+.acts{display:flex;gap:8px;margin-top:18px}
+.path{list-style:none;margin:24px 0 0;padding:0}
+.path li{position:relative;padding:0 0 20px 28px}
+.path li:last-child{padding-bottom:0}
+.path li::before{content:"";position:absolute;left:3px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--c)}
+.path li:not(:last-child)::after{content:"";position:absolute;left:8px;top:22px;bottom:-4px;width:2px;background:var(--c);opacity:.6}
+.path .lang{display:block;font-size:14px;color:var(--ink-2)}
+.path .form{font:italic 400 21px/1.3 var(--word);overflow-wrap:anywhere}
+.path li:last-child .form{font-style:normal;font-weight:700}
+.path .gloss{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips a{display:flex;align-items:center;gap:7px;min-height:38px;padding:4px 13px;border-radius:19px;background:var(--wash);text-decoration:none;font:400 18px/1.2 var(--word)}
+.chips a:hover{background:#dfe8f8}
+.note a{display:inline-block;padding:6px 0;font-size:16px;font-weight:500;color:var(--ink);text-underline-offset:3px}
+.note{font-size:14px;color:var(--ink-2);margin:26px 0 0}
+
+@media (max-width:760px){
+  header{padding:10px 12px;gap:8px;flex-wrap:wrap}
+  .search{order:3;width:100%}
+  .btn{padding:0 16px}
+  .lb.group{font-size:16px}
+  #hint{left:16px;right:16px;bottom:14px}
+  #hint h1{font-size:19px}
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;height:50dvh;border-radius:20px 20px 0 0;padding:16px 20px 28px}
+  #panel h2{font-size:36px}
+  .search input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
