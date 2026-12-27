@@ -5,35 +5,38 @@
 //  - a benefit row:   ['Forex markup','0% to 31 Jan 2027',{until:'2027-01-31'}]
 //  - a best-card pick: ['rupay','0% forex...',{until:'2027-01-31'}]
 //  - an offer in OFFERS, which also shows on Deadlines until its last day.
+// `tag` is the few words shown on a card in the Cards stack. `row` in OFFERS and TARGETS is the
+// [title, second line] shown on Deadlines; without it the title and note are used.
+//
 // Once the date passes, the app hides it by itself. No code change needed.
 const W='#FFFFFF',K='#14161A';
 const BANKS={"Amex": "#006FCF", "AU": "#6B2D8B", "Axis": "#97144D", "BOB": "#C2410C", "CUB": "#1E4E9E", "CSB": "#1B3F8B", "Federal": "#004C8F", "HDFC": "#004C8F", "HSBC": "#DB0011", "ICICI": "#AE282E", "IDFC": "#9C1D26", "IndusInd": "#8B2331", "Kotak": "#C4121A", "RBL": "#21357A", "SBI": "#22409A", "SBM": "#00529B", "slice": "#6E2BC8", "SC": "#0567CE", "Unity": "#5A2D82", "Utkarsh": "#0B5394", "YES": "#00518F"};
 const NAMES={"Amex": "American Express", "AU": "AU Small Finance Bank", "Axis": "Axis Bank", "BOB": "Bank of Baroda", "CUB": "City Union Bank", "CSB": "CSB Bank", "Federal": "Federal Bank", "HDFC": "HDFC Bank", "HSBC": "HSBC", "ICICI": "ICICI Bank", "IDFC": "IDFC FIRST Bank", "IndusInd": "IndusInd Bank", "Kotak": "Kotak Mahindra Bank", "RBL": "RBL Bank", "SBI": "SBI Card", "SBM": "SBM Bank India", "slice": "slice", "SC": "Standard Chartered", "Unity": "Unity Small Finance Bank", "Utkarsh": "Utkarsh Small Finance Bank", "YES": "YES Bank"};
 const C=(id,bank,name,color,ink,info)=>({id,bank,name,color:color||BANKS[bank],ink:ink||W,...(info||{})});
 const CARDS=[
-C('flipkart','Axis','Axis Flipkart',0,0,{line:'7.5% Myntra · 5% Flipkart, Cleartrip',fee:'₹500 + GST a year · waived at ₹3.5 lakh spend',source:['Axis','https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card'],
+C('flipkart','Axis','Axis Flipkart',0,0,{tag:'7.5% Myntra',line:'7.5% Myntra · 5% Flipkart, Cleartrip',fee:'₹500 + GST a year · waived at ₹3.5 lakh spend',source:['Axis','https://www.axis.bank.in/cards/credit-card/flipkart-axisbank-credit-card'],
  rewards:[['Myntra','7.5%, max ₹4,000 a quarter'],['Flipkart, Cleartrip','5%, max ₹4,000 a quarter each'],['Swiggy, Uber, PVR','4%'],['Other eligible spends','1%']],
  perks:[['Fuel surcharge','1% waived'],['Airport lounge','None']],fees:[['Interest','3.75% a month'],['Cash withdrawal','2.5%, min ₹500'],['Late payment','₹500 to ₹1,300'],['Forex markup','3.5%, also when paying in rupees abroad']]}),
 
-C('amazon','ICICI','ICICI Amazon Pay','#FF9900',K,{line:'5% on Amazon with Prime',fee:'Lifetime free',source:['Brief','https://getbrief.cards/cards/amazon-pay-icici'],
+C('amazon','ICICI','ICICI Amazon Pay','#FF9900',K,{tag:'5% Amazon',line:'5% on Amazon with Prime',fee:'Lifetime free',source:['Brief','https://getbrief.cards/cards/amazon-pay-icici'],
  rewards:[['Amazon, with Prime','5%'],['Amazon, without Prime','3%'],['Flights, hotels on Amazon Pay','5% Prime, 3% others'],['Bills, gift cards on Amazon Pay','2%'],['Other eligible spends','1%']],
  perks:[['Airport lounge','None']],fees:[['Forex markup','1.99% + GST'],['Earns nothing on','Fuel, rent, EMI, tax']]}),
-C('sapphiro','ICICI','ICICI Sapphiro',0,0,{line:'Lounge, movies and golf, spend-linked',fee:'₹3,500 + GST a year · waived above ₹6 lakh spend',checked:'14 Dec 2026',source:['ICICI','https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-card'],
+C('sapphiro','ICICI','ICICI Sapphiro',0,0,{tag:'Movies, golf',line:'Lounge, movies and golf, spend-linked',fee:'₹3,500 + GST a year · waived above ₹6 lakh spend',checked:'14 Dec 2026',source:['ICICI','https://www.icici.bank.in/personal-banking/cards/credit-card/sapphiro-card'],
  rewards:[['International spends','4 points per ₹100'],['Domestic spends','2 points per ₹100'],['Utilities, insurance','1 point per ₹100'],['Fuel, rent','No points'],['₹4 lakh in a card year','4,000 bonus points'],['Each further ₹1 lakh','2,000 points, max 20,000 a year'],['Point value','About ₹0.25 (estimate)']],
  perks:[['Domestic lounge','After ₹75,000 last quarter'],['International lounge','2 a year, Priority Pass'],['BookMyShow','Buy 1 get 1, up to ₹500, twice a month'],['Movie condition','₹25,000 last quarter'],['Golf','1 per ₹50,000 last month, max 4'],['Fuel surcharge','1% waived, up to ₹4,000']],
  fees:[['Joining fee','₹6,500 + GST'],['Forex markup','3.5%'],['Interest','3.75% a month'],['Late payment','₹100 to ₹1,300']]}),
-C('travelone','HSBC','HSBC TravelOne',0,0,{line:'Lounge visits · 4x points on travel',fee:'₹4,999 + GST a year · waived at ₹8 lakh spend',source:['HSBC','https://www.hsbc.bank.in/credit-cards/products/travelone/'],
+C('travelone','HSBC','HSBC TravelOne',0,0,{tag:'10 lounge visits',line:'Lounge visits · 4x points on travel',fee:'₹4,999 + GST a year · waived at ₹8 lakh spend',source:['HSBC','https://www.hsbc.bank.in/credit-cards/products/travelone/'],
  rewards:[['Flights, travel sites, forex','4 points per ₹100'],['Other eligible spends','2 points per ₹100'],['Spend over ₹12 lakh a year','10,000 bonus points'],['Point value','About ₹0.25 to ₹2']],
  perks:[['Domestic lounge','6 a year'],['International lounge','4 a year']],fees:[['Forex markup','3.5%'],['Interest','3.75% a month']]}),
-C('rupay','HSBC','HSBC RuPay Cashback',0,0,{line:'10% dining and grocery, capped',fee:'₹499 a year · waived above ₹2 lakh spend',source:['HSBC','https://www.hsbc.bank.in/credit-cards/products/rupay-cashback-credit-card/'],
+C('rupay','HSBC','HSBC RuPay Cashback',0,0,{tag:'10% dining',line:'10% dining and grocery, capped',fee:'₹499 a year · waived above ₹2 lakh spend',source:['HSBC','https://www.hsbc.bank.in/credit-cards/products/rupay-cashback-credit-card/'],
  rewards:[['Dining, food delivery, grocery','10%'],['Other eligible spends','1%'],['Cashback cap','₹400 a month'],['International, to 31 Jan 2027','5%',{until:'2027-01-31'}]],
  perks:[['Domestic lounge','2 a quarter'],['International lounge','2 a year']],fees:[['Forex markup','0% to 31 Jan 2027',{until:'2027-01-31'}],['Forex markup','Standard rate after the offer, check HSBC',{from:'2027-02-01'}]]}),
 
-C('amex','Amex','Amex Platinum Travel',0,0,{line:'Milestone points and Taj voucher',fee:'₹5,000 + taxes a year',source:['American Express','https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/'],
+C('amex','Amex','Amex Platinum Travel',0,0,{tag:'Taj voucher',line:'Milestone points and Taj voucher',fee:'₹5,000 + taxes a year',source:['American Express','https://www.americanexpress.com/in/credit-cards/platinum-travel-credit-card/'],
  rewards:[['Eligible spends','1 point per ₹50'],['₹4 lakh in a year','10,000 points'],['₹7 lakh in a year','₹20,000 Taj e-gift card'],['No points on','Fuel, insurance, utilities']],
  perks:[['Domestic lounge','2 a quarter'],['To qualify','₹1 lakh last quarter']],fees:[['Annual fee waiver','None listed'],['HPCL fuel under ₹5,000','No fee'],['Forex markup','3.5%']]}),
 
-C('scapia','Federal','Scapia Federal','#5B3FD1',W,{line:'Zero forex · coins on spends',fee:'Lifetime free',source:['Monzy, not the bank','https://monzy.co/cards/scapia-credit-card'],
+C('scapia','Federal','Scapia Federal','#5B3FD1',W,{tag:'Zero forex',line:'Zero forex · coins on spends',fee:'Lifetime free',source:['Monzy, not the bank','https://monzy.co/cards/scapia-credit-card'],
  rewards:[['Visa spends','10% coins (about 2%)'],['RuPay spends','5% coins (about 1%)'],['Scapia app travel','20% coins (about 4%)'],['Coin value','5 coins = ₹1']],
  perks:[['Domestic lounge','Spend-linked'],['To qualify','₹20,000 last month']],fees:[['Forex markup','Zero']]}),
 
@@ -84,14 +87,14 @@ Movies:['#1E3329',W,{
 // Keep an offer's id unchanged once published: it remembers "Mark done".
 // The calendar reminder lands {remind} days before the last day (default 7).
 const OFFERS=[
-{id:'rupayoffers',card:'rupay',title:'HSBC RuPay Paytm and Cleartrip offers',note:'Offers end',until:'2026-12-31',remind:2},
-{id:'rupayfx',card:'rupay',title:'HSBC 0% forex on RuPay card',note:'Offer ends',until:'2027-01-31'},
+{id:'rupayoffers',card:'rupay',title:'HSBC RuPay Paytm and Cleartrip offers',row:['Paytm and Cleartrip offers','On HSBC RuPay Cashback'],note:'Offers end',until:'2026-12-31',remind:2},
+{id:'rupayfx',card:'rupay',title:'HSBC 0% forex on RuPay card',row:['0% forex ends','On HSBC RuPay Cashback'],note:'Offer ends',until:'2027-01-31'},
 ];
 
 // Spend targets that reset each month or quarter. Each shows on Deadlines for people holding the card,
 // and the calendar file reminds on the 24th of the month (or of each quarter's last month).
 const TARGETS=[
-{card:'amex',every:'quarter',title:'Spend ₹1 lakh on Amex',note:'This quarter’s spend unlocks lounge visits next quarter',cal:'Check Amex spend: ₹1 lakh by quarter end',lounge:true},
-{card:'sapphiro',every:'quarter',title:'Spend ₹75,000 on Sapphiro',note:'This quarter’s spend unlocks domestic lounge access next quarter',cal:'Check Sapphiro spend: ₹75,000 by quarter end',lounge:true},
-{card:'scapia',every:'month',title:'Spend ₹20,000 on Scapia',note:'This month’s spend unlocks lounge access next month',cal:'Check Scapia spend: ₹20,000 by month end',lounge:true},
+{card:'amex',every:'quarter',title:'Spend ₹1 lakh on Amex',row:['Spend ₹1 lakh on Amex','Lounge visits next quarter'],note:'This quarter’s spend unlocks lounge visits next quarter',cal:'Check Amex spend: ₹1 lakh by quarter end',lounge:true},
+{card:'sapphiro',every:'quarter',title:'Spend ₹75,000 on Sapphiro',row:['Spend ₹75,000 on Sapphiro','Domestic lounges next quarter'],note:'This quarter’s spend unlocks domestic lounge access next quarter',cal:'Check Sapphiro spend: ₹75,000 by quarter end',lounge:true},
+{card:'scapia',every:'month',title:'Spend ₹20,000 on Scapia',row:['Spend ₹20,000 on Scapia','Lounge access next month'],note:'This month’s spend unlocks lounge access next month',cal:'Check Scapia spend: ₹20,000 by month end',lounge:true},
 ];

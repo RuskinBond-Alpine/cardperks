@@ -1,131 +1,153 @@
-/* cardperks styles: the Paper look. Layout and motion first, then the Paper colours and shapes. */
-/* Layout and motion shared by every look. Colours, type and shapes come from the theme block below it. */
+/* CardPerks styles: the Wallet look. The cards carry the colour, everything around them stays quiet.
+   1rem is the phone's body text size: 17px by default, and it follows the text size set in iOS. */
+:root{color-scheme:light dark;
+ --bg:#F2F2F7;--cell:#fff;--ink:#000;--ink2:#5F5F66;--line:#DEDEE3;--fill:#E4E4EA;--seg:#fff;--ring:#8A8A92;
+ --accent:#0B63F6;--accent-text:#0A58DB;--soon:#A34700;--bad:#B3261E;
+ --glass:rgba(255,255,255,.78);--glass-edge:rgba(255,255,255,.9);--glass-solid:#fff;
+ --font:-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;--ease:cubic-bezier(.32,.72,0,1)}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#000;--cell:#1C1C1E;--ink:#fff;--ink2:#A6A6AD;--line:#38383A;--fill:#2C2C2E;--seg:#636366;--ring:#7C7C82;
+ --accent:#1F6BEF;--accent-text:#6AA5FF;--soon:#FFB35C;--bad:#FF8A80;
+ --glass:rgba(38,38,40,.78);--glass-edge:rgba(255,255,255,.16);--glass-solid:#262628}}
+@media (prefers-contrast:more){:root{--line:#8A8A92;--glass:var(--glass-solid);--glass-edge:var(--ink)}}
+@media (prefers-reduced-transparency:reduce){:root{--glass:var(--glass-solid)}}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 var(--body)}
-#app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
-h1,h2,.card b,.hero h1,.hero h2{font-family:var(--head);margin:0;line-height:1.12;letter-spacing:var(--track,0)}
-h1{font-size:28px}h2{font-size:26px}p{margin:4px 0}.mute{color:var(--mute);font-size:14px}.err{color:var(--bad,#B3261E);font-size:13px;min-height:19px;padding:0 20px}form .err{padding:0}
-header{padding:16px 20px 12px}header.bar{display:flex;align-items:center;gap:12px}header.bar div{flex:1;min-width:0}
-main{flex:1;min-height:0;overflow-y:auto;padding:4px 20px 24px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}main>*{flex-shrink:0}
-button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.5}
-:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-small{font-size:12.5px}em{font-style:normal}[hidden]{display:none!important}
-.link{border:0;background:none;padding:0;height:44px;font-weight:600;color:var(--accent-text,var(--accent))}
-.primary{display:block;width:100%;min-height:52px;border:0;border-radius:var(--r-btn,14px);background:var(--accent);color:var(--on-accent);font-weight:600;font-size:16px;text-align:center;text-decoration:none;line-height:52px}
-.round{width:44px;height:44px;border:0;border-radius:22px;background:var(--accent);color:var(--on-accent);font-size:24px;line-height:1}
-.welcome{padding:64px 24px calc(24px + env(safe-area-inset-bottom,0px))}.welcome h1{font-size:34px}.welcome form{flex:1;display:flex;flex-direction:column;gap:8px;margin-top:20px}.welcome label{font-weight:600}.welcome .primary{margin-top:auto}
-input,select{height:52px;padding:0 16px;border-radius:var(--r-btn,14px);border:1px solid var(--field-line,var(--line));background:var(--surface);color:var(--ink);font:17px var(--body)}
-header.bar>svg{width:42px;height:42px;flex-shrink:0}.welcome>svg{width:88px;height:88px;flex-shrink:0}
+html{font-size:106.25%;-webkit-text-size-adjust:100%}
+@supports (-webkit-touch-callout:none){html{font:-apple-system-body}}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.3 var(--font);letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);overflow:hidden}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:20px 20px calc(112px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+main>*{flex-shrink:0}
+h1,h2,p,ul,dl,dd{margin:0;padding:0}
+h1{font-size:2rem;line-height:1.12;font-weight:700;letter-spacing:-.022em;overflow-wrap:break-word}
+h2{font-size:1.18rem;line-height:1.25;font-weight:700;letter-spacing:-.015em}
+b,strong{font-weight:600}em,i{font-style:normal}
+button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none;padding:0;text-align:left}
+a{color:var(--accent-text)}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
+.ic{width:24px;height:24px;flex:none;display:block}.chev{width:16px;height:16px;color:var(--ink2);stroke-width:2.4}
+.err{color:var(--bad);font-size:.88rem;min-height:1.3em}#app>.err{padding:8px 20px}
+.note{padding:0 16px;font-size:.8rem;color:var(--ink2)}
 
-/* Logo tiles. Bank marks sit on white so every brand colour reads. */
-.tile{flex-shrink:0;display:grid;place-items:center;width:42px;height:42px;padding:7px;border-radius:var(--r-tile,11px);background:#fff;box-shadow:var(--tile-shadow,0 0 0 1px rgba(0,0,0,.07))}
-.tile img,.bl{display:block;width:100%;height:100%;object-fit:contain}
-.sl{display:inline-grid;place-items:center;flex-shrink:0;width:18px;height:18px;object-fit:contain;border-radius:5px;vertical-align:-3px}
-.badge{font:700 9px/1 var(--body);font-style:normal;letter-spacing:-.02em;padding:0 2px;width:auto;min-width:18px}
+/* Headers and buttons */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+header>div{min-width:0;flex:1}
+.link{display:block;color:var(--accent-text);min-height:44px;padding:10px 0;margin:-10px 0 -8px}
+.primary{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 20px;border-radius:26px;background:var(--accent);color:#fff;font-weight:600;text-align:center;text-decoration:none}
+.round{flex:none;width:44px;height:44px;border-radius:22px;display:grid;place-items:center;background:var(--glass);border:.5px solid var(--glass-edge);box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.round .ic{width:22px;height:22px;stroke-width:2}
+.go{background:var(--accent);color:#fff;border:0}.go:disabled{background:var(--fill);color:var(--ink2);box-shadow:none;cursor:default}
+.notice{display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;border-radius:22px;background:var(--cell);font-size:.88rem}
+.notice b{flex:1}.notice .ic:first-child{color:var(--accent-text)}
 
-/* Lists */
-.card,.drop{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:10px 14px;border-radius:var(--r,16px);border:var(--row-border,1px solid var(--line));background:var(--surface);text-align:left;box-shadow:var(--shadow,none);transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s}
-.card span,.drop span,.due span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.card small,.drop small{color:var(--mute)}
-.card b{font-size:16.5px}.card em,.chev{font-size:24px;color:var(--mute);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.drop[aria-expanded=true] .chev{transform:rotate(90deg)}
-.bankrow{display:flex;gap:8px}.bankrow .drop{flex:1;min-width:0}
-.x{width:44px;flex-shrink:0;border:var(--row-border,1px solid var(--line));border-radius:var(--r,16px);background:var(--surface);color:var(--mute);font-size:22px}
-.options{display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:var(--r,16px);border:var(--row-border,1px solid var(--line));background:var(--surface);transform-origin:top}
-.options input{width:100%;min-height:46px;height:46px;flex-shrink:0;margin-bottom:4px}
-.opt{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;padding:6px 12px;border:0;border-radius:calc(var(--r,16px) - 6px);background:none;text-align:left;transition:background-color .2s,color .2s}
-.opt span:first-child{display:flex;flex-direction:column;min-width:0}.opt small{opacity:.75}
-.sub{font-size:17px;margin-top:8px}
-.banks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.bank{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:84px;padding:10px 4px;border-radius:var(--r,16px);border:var(--row-border,1px solid var(--line));background:var(--surface);box-shadow:var(--shadow,none);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
-.bank img{width:30px;height:30px;object-fit:contain}.bank small{font-size:11.5px;font-weight:600;line-height:1.15;text-align:center;color:var(--ink)}
-.credit a,.sheet a{color:var(--accent-text,var(--accent))}
+/* Bank marks sit on white so every brand colour reads, in light and dark. */
+.tile{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:6px;border-radius:9px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.14)}
+.tile img{display:block;width:100%;height:100%;object-fit:contain}
+.sl{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;padding:2px;object-fit:contain;border-radius:6px;background:#fff;vertical-align:-5px}
+.badge{font:700 10px/1 var(--font);letter-spacing:-.02em;width:auto;min-width:22px}
 
-/* Card face */
-.hero{position:relative;overflow:hidden;padding:20px;border-radius:var(--r-hero,20px);display:flex;flex-direction:column;gap:6px;background:var(--c);color:var(--k)}
-.plastic{aspect-ratio:1.586;justify-content:flex-end;padding-top:78px;overflow:clip;background:radial-gradient(120% 90% at 100% 0%,rgba(255,255,255,.28),transparent 55%),linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 70%,#000));box-shadow:0 14px 30px -14px color-mix(in srgb,var(--c) 75%,#000)}
-.plastic .tile{position:absolute;top:18px;left:18px;width:48px;height:48px;padding:8px}
-.plastic small{position:absolute;top:22px;right:20px;opacity:.85;font-weight:600}
-.plastic::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-100%);pointer-events:none}
-.plastic h1{font-size:26px}.plastic h2{font-size:24px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.chip{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 8px;border-radius:var(--r-chip,12px);border:var(--row-border,1px solid var(--line));background:var(--surface);font-weight:600;font-size:13px;transition:background-color .25s,color .25s,border-color .25s}
-.chip .ci{width:18px;height:18px;flex-shrink:0}.chip .sl{width:18px;height:18px}
-.chip[aria-pressed=true] .sl:not(.badge){background:#fff;padding:2px}
-.sheet{padding:6px 16px 12px;border-radius:var(--r,16px);background:var(--surface);border:var(--row-border,1px solid var(--line));box-shadow:var(--shadow,none)}
-dl{margin:0}dl div{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-dt{display:flex;gap:8px;align-items:flex-start}dt .sl{margin-top:1px}dd{margin:0;text-align:right;font-weight:600}
-.next{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}.next>img{width:30px;height:30px;object-fit:contain;flex-shrink:0;margin-top:4px;background:#fff;border-radius:8px;padding:3px}
-.banner{display:block;text-align:left;border:0;border-radius:var(--r,16px);background:var(--banner,var(--soft));color:var(--banner-ink,var(--ink));padding:14px 16px;font-size:14px}
-.due{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r,16px);border:var(--row-border,1px solid var(--line));background:var(--surface);box-shadow:var(--shadow,none);transition:background-color .3s,color .3s}
-.due>img{width:34px;height:34px;object-fit:contain;flex-shrink:0;background:#fff;border-radius:9px;padding:4px}
-.due button{min-height:44px;min-width:96px;border-radius:12px;border:var(--row-border,1px solid var(--line));background:var(--surface);color:var(--ink);font-size:13px;font-weight:600}
-footer{padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px))}
+/* Card faces */
+.face{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:12px;width:100%;padding:13px 16px;border-radius:20px;background:var(--c);color:var(--k);box-shadow:inset 0 .5px 0 rgba(255,255,255,.55),0 -3px 14px rgba(0,0,0,.18)}
+.face .top{display:flex;align-items:center;gap:12px;min-height:34px;width:100%}
+.face .top b,.face h1{flex:1;min-width:0;font-size:1rem;line-height:1.2;font-weight:600;letter-spacing:-.012em}
+.face .top em{font-size:.88rem;font-weight:500;text-align:right;max-width:45%}
+.foot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;width:100%;font-size:.88rem;font-weight:500}
+.foot>span{min-width:0;flex:1}
+.big{flex:none;font-size:2rem;line-height:1;font-weight:700;letter-spacing:-.03em}.big small{font-size:.88rem;font-weight:600;letter-spacing:0}
+/* In the stack each card shows its top strip; the next card covers the rest. */
+.stack{display:flex;flex-direction:column}
+.stack .face{padding-bottom:calc(13px + 2.1rem)}.stack .face+.face{margin-top:-2.1rem}
+.face.front,.stack .front{min-height:186px;padding-bottom:16px}
+.face.open{min-height:206px;box-shadow:inset 0 .5px 0 rgba(255,255,255,.55),0 12px 28px rgba(0,0,0,.2)}
 
-/* Tab bar with a sliding highlight */
-nav{display:flex;justify-content:space-around;gap:4px;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--nav);border-top:var(--nav-line,1px solid var(--line))}
-nav button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;padding:6px 4px;border:0;background:none;color:var(--mute);font-size:11.5px;font-weight:600}
-nav svg{position:relative;width:22px;height:22px}nav span{position:relative}
-nav button[aria-current]{color:var(--nav-on)}
-.pill{position:absolute;inset:0;transform-origin:left;border-radius:14px;background:var(--pill)}
+/* Grouped lists */
+.group{border-radius:22px;background:var(--cell);overflow:hidden}
+.empty{padding:16px;color:var(--ink2)}
+.line{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:9px 16px}
+.line>span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.line small{font-size:.88rem;font-weight:400;color:var(--ink2)}
+.line>em{color:var(--ink2);font-weight:600;text-align:right}
+.line+.line::before,.sub>.line::before,.sub+.line::before{content:"";position:absolute;top:0;right:0;left:62px;height:.5px;background:var(--line)}
+.bank>em{font-weight:400;font-size:.88rem}
+.bank .chev{transition:transform .25s var(--ease)}.bank[aria-expanded=true] .chev{transform:rotate(90deg)}
+.more{color:var(--accent-text)}
+.tick{color:var(--accent-text);stroke-width:2.6;visibility:hidden}[aria-checked=true]>.tick{visibility:visible}
+.line:focus-visible{outline-offset:-3px;border-radius:22px}
+section{display:flex;flex-direction:column;gap:10px}
+.when{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 4px;margin-top:4px}
+.when span{white-space:nowrap;font-size:.88rem;color:var(--ink2)}.when .soon{color:var(--soon);font-weight:600}
+.task{min-height:68px;font-weight:600}.task::before{left:54px!important}
+.box{flex:none;width:26px;height:26px;border-radius:13px;border:2px solid var(--ring);display:grid;place-items:center}.box .ic{width:18px;height:18px;stroke-width:2.8;visibility:hidden}
+[aria-checked=true] .box{background:var(--accent);border-color:var(--accent);color:#fff}[aria-checked=true] .box .ic{visibility:visible}
+.task[aria-checked=true]>span{color:var(--ink2);font-weight:400}
+dl div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;padding:10px 16px;position:relative}
+dl div+div::before{content:"";position:absolute;top:0;right:0;left:16px;height:.5px;background:var(--line)}
+dt{display:flex;gap:10px;align-items:center;flex:1 1 45%;min-width:0}dd{flex:0 1 auto;max-width:58%;text-align:right;color:var(--ink2);text-wrap:balance}
+.seg{display:flex;gap:2px;padding:2px;border-radius:24px;background:var(--fill)}
+.seg button{flex:1;min-height:44px;padding:0 6px;border-radius:22px;font-size:.88rem;font-weight:600;text-align:center;transition:background-color .25s}
+.seg button[aria-pressed=true]{background:var(--seg);box-shadow:0 1px 5px rgba(0,0,0,.14)}
+
+/* Which Card? The answer is on top, the choices sit low where a thumb reaches. */
+.which header>div{display:flex;flex-direction:column;align-items:flex-start}
+.where{position:relative;display:flex;align-items:center;gap:6px;max-width:100%;min-height:44px;margin:-10px 0 -6px;color:var(--ink2)}
+.where b{min-width:0;color:var(--accent-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.where .ic{width:18px;height:18px;color:var(--accent-text);stroke-width:2.4}
+.where select{position:absolute;inset:0;width:100%;opacity:0;font-size:16px;cursor:pointer}.where:focus-within{outline:3px solid var(--accent-text);outline-offset:-4px;border-radius:12px}
+.answer{position:relative}.answer:has(.p1){padding-top:15px}.answer:has(.p2){padding-top:28px}
+.peek{position:absolute;height:60px;border-radius:19px;background:var(--c);box-shadow:inset 0 .5px 0 rgba(255,255,255,.55),0 -2px 8px rgba(0,0,0,.16)}
+.p1{top:0;left:14px;right:14px}.p2{top:0;left:28px;right:28px}.p2+.p1{top:13px}
+.why{display:flex;flex-direction:column;gap:8px;font-size:.88rem;font-weight:500}.why .big{font-size:3.3rem}.why .big small{font-size:1.18rem}
+.which .front{min-height:200px}
+.cats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 2px;margin-top:auto}
+.cats button{display:flex;flex-direction:column;align-items:center;gap:7px;padding-top:3px;font-size:clamp(11px,.7rem,16px);line-height:1.15;font-weight:500;text-align:center;overflow-wrap:anywhere}
+.cat{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#fff;color:#fff;box-shadow:0 0 0 .5px rgba(128,128,128,.35)}
+.cat .ci{width:25px;height:25px}.cat .sl{width:32px;height:32px}.cat .badge{width:44px;height:44px;font-size:24px;border-radius:13px}
+.cats [aria-pressed=true]{color:var(--accent-text);font-weight:700}.cats [aria-pressed=true] .cat{box-shadow:0 0 0 3px var(--bg),0 0 0 5.5px var(--accent-text)}
+/* On short screens the choices come first, so they are never below the fold. */
+@media (max-height:780px){.which .cats{order:-1;margin-top:0}.which header{order:-2}.which .front{min-height:170px}}
+
+/* Welcome */
+.welcome{padding-top:clamp(20px,7vh,64px);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px));gap:20px}
+.welcome>svg{width:88px;height:88px;border-radius:21px}
+.welcome ul{list-style:none;display:flex;flex-direction:column;gap:20px;margin-top:10px}
+.welcome li{display:flex;align-items:center;gap:16px}.welcome li .ic{width:32px;height:32px;color:var(--accent-text)}
+.welcome li span{display:flex;flex-direction:column;gap:2px}.welcome li small{font-size:.88rem;color:var(--ink2)}
+.welcome form{display:flex;flex-direction:column;gap:8px;margin-top:auto}.welcome label{font-size:.88rem;font-weight:600}
+input{width:100%;min-height:52px;padding:0 16px;border:0;border-radius:18px;background:var(--cell);appearance:none;-webkit-appearance:none}
+input::placeholder{color:var(--ink2);opacity:1}
+
+/* Add Cards sheet */
+.modal{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;margin-top:12px;border-radius:34px 34px 0 0;background:var(--bg);overflow:hidden;view-transition-name:modal}
+#app:has(.modal){background:rgba(0,0,0,.32)}@media (prefers-color-scheme:dark){#app:has(.modal){background:#000}.modal{background:#1C1C1E;--cell:#2C2C2E;--fill:#3A3A3C;--line:#48484A}}
+.modal header{padding:16px 20px 10px}.modal h1{font-size:1rem;letter-spacing:-.012em;text-align:center}
+.modal main{padding-top:4px;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+.search{position:relative;display:block}.search .ic{position:absolute;left:16px;top:50%;margin-top:-11px;width:22px;height:22px;color:var(--ink2);stroke-width:2;pointer-events:none}
+.search input{min-height:50px;padding-left:48px;border-radius:25px}
+#found{display:flex;flex-direction:column;gap:20px}
+
+/* Floating tab bar with a sliding highlight. The only glass on screen, apart from round buttons. */
+nav{position:absolute;z-index:2;left:24px;right:24px;bottom:max(16px,calc(env(safe-area-inset-bottom,0px) - 6px));display:flex;gap:2px;min-height:64px;padding:4px;border-radius:32px;background:var(--glass);border:.5px solid var(--glass-edge);box-shadow:0 8px 30px rgba(0,0,0,.16);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);view-transition-name:nav}
+nav button{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:28px;font-size:clamp(11px,.65rem,14px);line-height:1.2;font-weight:600;letter-spacing:0;text-align:center}
+nav .ic,nav span{position:relative}nav button[aria-current]{color:var(--accent-text)}
+.pill{position:absolute;inset:0;transform-origin:left;border-radius:28px;background:var(--fill)}
 
 /* Press feedback */
-@media (hover:hover){.card:hover,.bank:hover{transform:translateY(-1px)}}
-.card:active,.bank:active,.drop:active,.chip:active,.primary:active,.round:active,nav button:active,.opt:active,.due button:active{transform:scale(.97);transition-duration:.08s}
-.chip,.primary,.round,nav button,.due button{transition:transform .18s cubic-bezier(.2,.8,.2,1),background-color .25s,color .25s}
+.face,.round,.primary,.notice,.cat{transition:transform .18s var(--ease)}
+button.face:active,.round:active,.primary:active,.notice:active,.cats button:active .cat{transform:scale(.97);transition-duration:.08s}
+.line:active{background:var(--fill)}
 
 /* What animates after a change (data-fx on #app) */
-@keyframes rise{from{opacity:0;transform:translateY(var(--rise,14px))}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
 @keyframes fade{from{opacity:0}}
-@keyframes unfold{from{opacity:0;transform:scaleY(.92) translateY(-6px)}}
-@keyframes sheen{to{transform:translateX(100%)}}
-[data-fx=screen] main>*{animation:rise var(--t-rise,.45s) var(--ease,cubic-bezier(.2,.8,.2,1)) both}
-[data-fx=screen] main>:nth-child(2){animation-delay:.03s}[data-fx=screen] main>:nth-child(3){animation-delay:.06s}[data-fx=screen] main>:nth-child(4){animation-delay:.09s}
-[data-fx=screen] main>:nth-child(5){animation-delay:.12s}[data-fx=screen] main>:nth-child(6){animation-delay:.15s}[data-fx=screen] main>:nth-child(n+7){animation-delay:.18s}
-[data-fx=screen] .plastic::after{animation:sheen 1.1s .25s cubic-bezier(.4,0,.2,1) both}
-[data-fx=open] .options{animation:unfold .32s var(--ease,cubic-bezier(.2,.8,.2,1)) both}
-[data-fx=tab] dl,[data-fx=cat] .hero>:not(.tile),[data-fx=cat] .next,[data-fx=cat] main>.sheet,[data-fx=at] .hero>:not(.tile),[data-fx=at] .next,[data-fx=at] main>.sheet{animation:rise .32s var(--ease,cubic-bezier(.2,.8,.2,1)) both;--rise:8px}
-[data-fx=cat] .plastic::after,[data-fx=at] .plastic::after{animation:sheen .9s cubic-bezier(.4,0,.2,1) both}
+[data-fx=tab] dl{animation:rise .3s var(--ease) both}
 
-/* Screen changes use View Transitions where the browser has them */
-::view-transition-group(*){animation-duration:var(--t-move,.42s);animation-timing-function:var(--ease,cubic-bezier(.2,.8,.2,1))}
-::view-transition-group(nav){z-index:2}html[data-vt]::view-transition-old(nav){display:none}html[data-vt]::view-transition-new(nav){animation:none}
-html[data-vt=swap]::view-transition-old(root),html[data-vt=swap]::view-transition-new(root){animation:none}
-html[data-vt=tab]::view-transition-old(root){animation:fade .2s reverse both}
-html[data-vt=tab]::view-transition-new(root){animation:fade .25s both}
-
+/* Screen changes use View Transitions where the browser has them. The tapped card itself moves between screens. */
+::view-transition-group(*){animation-duration:.42s;animation-timing-function:var(--ease)}
+::view-transition-group(nav){z-index:2}html[data-vt]::view-transition-old(nav):not(:only-child){display:none}html[data-vt]::view-transition-new(nav):not(:only-child){animation:none}
+html[data-vt=swap]::view-transition-old(root),html[data-vt=back]::view-transition-old(root),html[data-vt=fwd]::view-transition-old(root),html[data-vt=tab]::view-transition-old(root){animation:fade .2s reverse both}
+html[data-vt=swap]::view-transition-new(root),html[data-vt=back]::view-transition-new(root),html[data-vt=fwd]::view-transition-new(root),html[data-vt=tab]::view-transition-new(root){animation:fade .3s both}
+@keyframes up{from{transform:translateY(100%)}}@keyframes down{to{transform:translateY(100%)}}
+html[data-vt=up]::view-transition-new(modal){animation:up .42s var(--ease) both}html[data-vt=down]::view-transition-old(modal){animation:down .35s var(--ease) both}
+::view-transition-group(modal){z-index:3}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
-
-/* Look C: Paper. Plain white grouped lists on grey, like the phone's own Settings, with push-style screen changes. */
-:root{color-scheme:light;--bg:#F2F2F7;--surface:#fff;--ink:#111114;--mute:#6C6C72;--line:#E5E5EA;--field-line:#D1D1D6;--accent:#0B63F6;--on-accent:#fff;--soft:#E7EFFE;
- --nav:rgba(249,249,251,.85);--nav-on:#0B63F6;--pill:transparent;--head:-apple-system,'SF Pro Display',Inter,sans-serif;--body:-apple-system,'SF Pro Text',Inter,sans-serif;--track:-.02em;
- --r:14px;--shadow:none;--row-border:0;--tile-shadow:0 0 0 .5px rgba(0,0,0,.12);--r-tile:10px;--rise:0px;--t-move:.45s;--ease:cubic-bezier(.32,.72,0,1)}
-h1{font-size:32px;font-weight:700}header{padding-top:20px}
-nav{backdrop-filter:saturate(1.8) blur(20px);-webkit-backdrop-filter:saturate(1.8) blur(20px);border-top:.5px solid rgba(0,0,0,.18)}
-nav button[aria-current] svg{fill:rgba(11,99,246,.14)}
-/* Rows next to each other join into one rounded group with hairlines between */
-main>.card:not(.card+.card){border-radius:14px 14px 0 0}
-main>.card+.card{margin-top:-12px;border-radius:0;box-shadow:inset 0 .5px 0 var(--line)}
-main>.card:not(:has(+.card)){border-bottom-left-radius:14px;border-bottom-right-radius:14px}
-main>.card:only-of-type{border-radius:14px}
-.card{min-height:62px}.card .tile{width:38px;height:38px;padding:6px}
-.opt{border-radius:0;box-shadow:inset 0 -.5px 0 var(--line)}.opt:last-child{box-shadow:none}
-.round{background:var(--soft);color:var(--accent)}
-.chip{border-radius:9px}
-.grid:has(.chip[data-tab]){gap:2px;padding:2px;border-radius:10px;background:#E4E4EA}.grid .chip[data-tab]{min-height:36px;border:0;background:transparent}
-.grid .chip[data-tab][aria-pressed=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 2px 6px rgba(0,0,0,.12);border-radius:8px}
-dl div{border-bottom:.5px solid var(--line)}
-@keyframes c-in{from{transform:translateX(100%)}}@keyframes c-out{to{transform:translateX(-30%);filter:brightness(.92)}}
-html[data-vt=fwd]::view-transition-old(root){animation:c-out .45s var(--ease) both}html[data-vt=fwd]::view-transition-new(root){animation:c-in .45s var(--ease) both;box-shadow:-10px 0 30px rgba(0,0,0,.12)}
-html[data-vt=back]::view-transition-old(root){animation:c-in .45s var(--ease) reverse both;z-index:1}html[data-vt=back]::view-transition-new(root){animation:c-out .45s var(--ease) reverse both}
-.due button{border:0;background:var(--soft);color:var(--accent)}
-/* "Where?" dropdown in Which card?: spans the grid under the chosen category's row */
-.where{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;margin:2px 0 4px}
-.where .drop{min-height:50px;padding:8px 14px}.where .drop>.mute{flex:none;font-size:15px}.where .drop b{flex:1;font-size:16px;font-weight:600}
-.where .sl,.where .ci{width:22px;height:22px;flex-shrink:0}.where .ci{color:var(--mute)}
-.where .opt .m{flex-direction:row;align-items:center;gap:12px}.where .opt[aria-pressed=true]{color:var(--accent,#0B63F6);font-weight:600}
-[data-fx=cat] .where{animation:unfold .32s var(--ease,cubic-bezier(.2,.8,.2,1)) both;transform-origin:top}
-/* While a category or merchant changes, chips, the dropdown and the result glide to their new places */
-html[data-vt=swap] [style*="--vn"]{view-transition-name:var(--vn)}
-html[data-vt=swap]::view-transition-old(pick),html[data-vt=swap]::view-transition-old(next){animation:none;opacity:0}html[data-vt=swap]::view-transition-new(pick),html[data-vt=swap]::view-transition-new(next){animation:none}
-
-.link.hi{height:auto;font-weight:400;font-size:14px;text-align:left}

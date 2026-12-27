@@ -23,7 +23,10 @@ const CAT_ICON={
  Grocery:'<path d="M4 7h16l-1.5 11a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7zM9 7l3-4 3 4"/>',
  Flights:'<path d="M21 4 3 11l7 2.5L12.5 21z"/><path d="m10 13.5 4.5-4.5"/>',
  'Foreign Travel':'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9"/>',
- Shopping:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',
+ Shopping:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>',
  Cabs:'<path d="M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM5 11h14"/><circle cx="7.5" cy="14" r=".6"/><circle cx="16.5" cy="14" r=".6"/>',
  Movies:'<path d="M4 8a2 2 0 0 0 0 4v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4a2 2 0 0 0 0-4V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2zM14 4v2M14 10v2M14 16v2"/>'};
 const catIcon=k=>CAT_ICON[k]?`<svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CAT_ICON[k]}</svg>`:siteLogo(k);
+// Rounded tile for a category in "Which Card?": a brand's own mark on white, or a white line icon on colour.
+const CAT_TINT={Dining:'#C93400',Grocery:'#1F7A35',Flights:'#0B63F6',Cabs:'#3A3A3C','Foreign Travel':'#0B7285',Shopping:'#5B3FD1',Movies:'#A3195B'};
+const catTile=k=>`<i class="cat" ${CAT_TINT[k]?`style="background:${CAT_TINT[k]}"`:''}>${catIcon(k)}</i>`;
