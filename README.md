@@ -1,6 +1,6 @@
 # CardPerks
 
-A small web app for keeping track of the perks on Indian credit cards. Pick your banks and cards, then see each card's rewards, perks and charges, which card to use for a given spend ("Which card?"), and upcoming spend deadlines for lounge access and expiring offers.
+A small web app for keeping track of the perks on Indian credit cards. Pick your cards, then see each card's rewards, perks and charges, which card to use for a given spend ("Which Card?"), and upcoming spend deadlines for lounge access and expiring offers.
 
 It is plain HTML, CSS and JavaScript with no build step. Choices are saved in the browser's local storage, and a service worker lets it work offline once installed as a home screen app.
 
@@ -19,8 +19,8 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 | File | What it holds |
 | --- | --- |
 | `data.js` | All card data: `CARDS`, best-card picks (`SPEND`), time-limited `OFFERS` and recurring spend `TARGETS` |
-| `app.js` | The app itself, no card facts |
-| `style.css` | Styles, including screen transitions (View Transitions where the browser has them) |
+| `app.js` | The app itself, no card facts. The end of the file holds the animations and the gestures: hold and drag to reorder the stack, pull an open card down to put it back |
+| `style.css` | Styles: light and dark colours (following the phone's setting), text that scales with the phone's text size, and screen transitions |
 | `logos.js`, `logos/` | Bank marks (from [indian-banks](https://github.com/praveenpuglia/indian-banks), Amex from Simple Icons) and merchant logos (from [Simple Icons](https://simpleicons.org), CC0). Brands without one get a lettered badge in `logos.js` |
 | `sw.js` | Offline cache |
 | `cards-more.js` | Generated benefits and earn rates for 275 more cards from CardAdvisor, see below |
