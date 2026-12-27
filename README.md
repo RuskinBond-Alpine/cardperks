@@ -19,7 +19,7 @@ The service worker only registers over HTTPS, so offline use works on GitHub Pag
 | File | What it holds |
 | --- | --- |
 | `data.js` | All card data: `CARDS`, best-card picks (`SPEND`), time-limited `OFFERS` and recurring spend `TARGETS` |
-| `app.js` | The app itself, no card facts |
+| `app.js` | The app itself, no card facts. The end of the file holds the animations and the gestures: hold and drag to reorder the stack, pull an open card down to put it back |
 | `style.css` | Styles: light and dark colours (following the phone's setting), text that scales with the phone's text size, and screen transitions |
 | `logos.js`, `logos/` | Bank marks (from [indian-banks](https://github.com/praveenpuglia/indian-banks), Amex from Simple Icons) and merchant logos (from [Simple Icons](https://simpleicons.org), CC0). Brands without one get a lettered badge in `logos.js` |
 | `sw.js` | Offline cache |

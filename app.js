@@ -10,7 +10,8 @@ delete S.banks;S.picked=S.picked.filter(i=>CARDS.some(c=>c.id===i));
 let ui={screen:S.name&&S.picked.length?'wallet':'name',sel:null,back:'wallet',tab:'rewards',cat:'Dining',at:{},q:'',err:''};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));ui.saveFail=false}catch(e){ui.saveFail=true}}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mine=()=>CARDS.filter(c=>S.picked.includes(c.id));
+// Your cards, in the order you keep them in the stack.
+const mine=()=>S.picked.map(i=>CARDS.find(c=>c.id===i));
 const flip=(a,x)=>a.includes(x)?a.filter(v=>v!==x):[...a,x];
 const live=(x,t=ymd(new Date()))=>!x||((!x.from||t>=x.from)&&(!x.until||t<=x.until));
 const day=s=>new Date(s+'T00:00');
@@ -89,9 +90,9 @@ pick:()=>`<div class="modal" role="dialog" aria-label="Add Cards"><header><butto
 wallet:()=>{const all=deadlines().filter(d=>d.lounge&&!S.done[d.id]),l=all.filter(d=>+d.end===+all[0].end),n=l.length&&daysTo(l[0].end),cards=mine();
 return `<main><header><div><button class="link" data-go="name" aria-label="Change your name">Hi, ${esc(S.name)}</button><h1>Cards</h1></div><button class="round" data-add aria-label="Add or remove cards">${icon('plus')}</button></header>
 ${l.length?`<button class="notice" data-go="dates">${icon('lounge')}<b>${plural(l.length,'lounge target')} end${l.length===1?'s':''} ${n===0?'today':n===1?'tomorrow':`in ${n} days`}</b>${icon('next','chev')}</button>`:''}
-<div class="stack">${cards.map((c,i)=>{const front=i===cards.length-1,t=topRate(c);return `<button class="face${front?' front':''}" data-card="${c.id}" style="${faceStyle(c)};${c.id===ui.sel?`view-transition-name:${vt(c.id)}`:''}"><span class="top">${tile(c.bank)}<b>${c.name}</b>${front?'':`<em>${tagOf(c)}</em>`}</span>${front?`<span class="foot"><span>${t?t[0]:c.line}</span>${t?big(t[1]):''}</span>`:''}</button>`}).join('')}</div></main>${nav('wallet')}`},
+<div class="stack">${cards.map((c,i)=>{const front=i===cards.length-1,t=topRate(c);return `<button class="face${front?' front':''}" data-card="${c.id}" style="${faceStyle(c)};${c.id===ui.sel?`view-transition-name:${vt(c.id)}`:''}"><span class="top">${tile(c.bank)}<b>${c.name}</b>${front?'':`<em>${tagOf(c)}</em>`}</span>${front?`<span class="foot"><span>${t?t[0]:c.line}</span>${t?big(t[1]):''}</span>`:''}</button>`}).join('')}</div>${cards.length>1&&!S.moved?'<p class="note hint">Hold a card and drag to change the order.</p>':''}</main>${nav('wallet')}`},
 card:()=>{const c=CARDS.find(x=>x.id===ui.sel),t=topRate(c),[fee,...rest]=c.fee.split(' · ');
-return `<main><header><button class="round" data-go="${ui.back}" aria-label="Back">${icon('back')}</button></header>
+return `<main><header><button class="round" data-go="${ui.back}" aria-label="Back">${icon('back')}</button>${S.picked.at(-1)===c.id||!S.picked.includes(c.id)?'':`<button class="link" data-front="${c.id}">Move to Front</button>`}</header>
 <div class="face front open" style="${faceStyle(c)};view-transition-name:${vt(c.id)}"><span class="top">${tile(c.bank)}<h1>${c.name}</h1></span><span class="foot"><span>${fee}${rest.length?`<br>${cap(rest.join(' · '))}`:''}</span>${t?big(t[1]):''}</span></div>
 <div class="seg">${[['rewards','Rewards'],['perks','Perks'],['fees','Charges']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${ui.tab===k}">${l}</button>`).join('')}</div>
 <dl class="group">${c[ui.tab].filter(x=>live(x[2])).map(([a,b])=>`<div><dt>${siteLogo(a)}<span>${a}</span></dt><dd>${b}</dd></div>`).join('')}</dl>
@@ -99,17 +100,19 @@ return `<main><header><button class="round" data-go="${ui.back}" aria-label="Bac
 best:()=>{const all=SPEND[ui.cat][2],where=Array.isArray(all)?null:Object.keys(all),at=where&&(where.includes(ui.at[ui.cat])?ui.at[ui.cat]:where[0]),list=at?all[at]:all;
 const r=list.filter(x=>S.picked.includes(x[0])&&live(x[3])).slice(0,3).map(x=>({c:CARDS.find(c=>c.id===x[0]),h:headline(x[1]+(x[3]&&x[3].until?` Until ${nice(day(x[3].until))}.`:''))}));
 // Merchants open the phone's own menu: a real select sits over the label.
-const paying=where?`<label class="where">${ui.cat} at ${siteLogo(at)}<b>${esc(at)}</b>${icon('down')}<select id="at" aria-label="Where are you paying?">${where.map(m=>`<option ${m===at?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`:`<p class="where">${CAT_TINT[ui.cat]?ui.cat:`Paying on ${ui.cat}`}</p>`;
-return `<main class="which"><header><div>${paying}<h1>Use this card</h1></div></header>
+const paying=where?`<label class="where">Use this card at ${siteLogo(at)}<b>${esc(at)}</b>${icon('down')}<select id="at" aria-label="Where are you paying?">${where.map(m=>`<option ${m===at?'selected':''}>${esc(m)}</option>`).join('')}</select></label>`:`<p class="where">${CAT_TINT[ui.cat]?`Use this card for ${ui.cat.toLowerCase()}`:`Use this card on ${ui.cat}`}</p>`;
+return `<main class="which"><header><h1>Which Card?</h1></header>
+<div class="cats" role="group" aria-label="What are you paying for?">${Object.keys(SPEND).map(k=>`<button data-cat="${k}" aria-pressed="${ui.cat===k}">${catTile(k)}<span>${k}</span></button>`).join('')}</div>
+${paying}
 ${r[0]?`<div class="answer" aria-live="polite">${r.slice(1).reverse().map((x,i,a)=>`<i class="peek p${a.length-i}" style="${faceStyle(x.c)}"></i>`).join('')}<button class="face front" data-card="${r[0].c.id}" style="${faceStyle(r[0].c)};view-transition-name:${vt(r[0].c.id)}"><span class="top">${tile(r[0].c.bank)}<b>${r[0].c.name}</b></span><span class="why">${r[0].h[0]?big(r[0].h[0]):''}<span>${r[0].h[1]}</span></span></button></div>
-${r[1]?`<div class="group others">${r.slice(1).map(x=>`<button class="line" data-card="${x.c.id}">${tile(x.c.bank)}<span>${x.c.name}</span><em>${x.h[0]}</em></button>`).join('')}</div>`:''}`:`<p class="group empty">None of your cards has a listed benefit here.</p>`}
-<div class="cats" role="group" aria-label="What are you paying for?">${Object.keys(SPEND).map(k=>`<button data-cat="${k}" aria-pressed="${ui.cat===k}">${catTile(k)}<span>${k}</span></button>`).join('')}</div></main>${nav('best')}`},
+${r[1]?`<div class="group others">${r.slice(1).map(x=>`<button class="line" data-card="${x.c.id}">${tile(x.c.bank)}<span>${x.c.name}</span><em>${x.h[0]}</em></button>`).join('')}</div>`:''}`:`<p class="group empty">None of your cards has a listed benefit here.</p>`}</main>${nav('best')}`},
 dates:()=>{const l=deadlines(),cal=calHref(),days=[...new Set(l.map(d=>+d.end))];
 return `<main><header><h1>Deadlines</h1></header>
 ${days.map(e=>{const end=new Date(e);return `<section><div class="when"><h2>${end.toLocaleDateString('en-GB',{day:'numeric',month:'long'})}</h2><span class="${daysTo(end)<=7?'soon':''}">${left(end)}</span></div>
 <div class="group">${l.filter(d=>+d.end===e).map(d=>{const on=!!S.done[d.id],[a,b]=d.row||[d.title,d.note];return `<button class="line task" role="checkbox" aria-checked="${on}" data-done="${d.id}"><i class="box">${icon('check')}</i><span>${a}<small>${b}</small></span>${tile(CARDS.find(c=>c.id===d.card).bank)}</button>`}).join('')}</div></section>`}).join('')||'<p class="group empty">Nothing due for your cards.</p>'}
 ${cal?`<a class="primary" href="${cal}" download="cardperks-reminders.ics">Add Reminders to Calendar</a>`:''}</main>${nav('dates')}`}};
-// The list under the search field in Add Cards: search results, or the banks. Banks you had cards from when it opened come first.
+// The list under the search field in Add Cards: search results, or your cards and then every bank.
+// Your cards are the ones you had when it opened, so ticking a card further down never moves the list under your finger.
 // Cards inside an opened bank are indented and leave out the bank's mark, which the row above already shows.
 const pickRow=(c,inBank)=>`<button class="line" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${S.picked.includes(c.id)}">${inBank===true?'':tile(c.bank)}<span>${c.name}</span>${icon('check','tick')}</button>`;
 function found(){
@@ -118,11 +121,10 @@ function found(){
   const hits=CARDS.filter(c=>{const t=(c.name+' '+NAMES[c.bank]).toLowerCase();return words.every(w=>t.includes(w))});
   return hits.length?`<div class="group">${hits.map(pickRow).join('')}</div>`:`<p class="group empty">No cards match “${esc(ui.q.trim())}”. Try the bank’s name.</p>`;
  }
- const of=b=>CARDS.filter(c=>c.bank===b),had=Object.keys(BANKS).filter(b=>of(b).some(c=>ui.before.includes(c.id))),rest=Object.keys(BANKS).filter(b=>!had.includes(b));
- return had.map(b=>{const all=of(b),open=ui.open.includes(b),show=open?all:all.filter(c=>ui.before.includes(c.id)||S.picked.includes(c.id)),n=all.filter(c=>S.picked.includes(c.id)).length;
-  return `<section><div class="when"><h2>${NAMES[b]}</h2><span>${n} added</span></div><div class="group">${show.map(pickRow).join('')}${all.length>show.length||open?`<button class="line more" data-open="${b}" aria-expanded="${open}">${open?'Show Fewer':`Show All ${all.length} Cards`}</button>`:''}</div></section>`}).join('')
- +`<section><div class="when"><h2>${had.length?'Other banks':'Choose your bank'}</h2></div>${`<div class="group">${rest.map(b=>{const open=ui.open.includes(b),n=of(b).filter(c=>S.picked.includes(c.id)).length;
-  return `<button class="line bank" data-open="${b}" aria-expanded="${open}">${tile(b)}<span>${NAMES[b]}</span>${n?`<em>${n} added</em>`:''}${icon('next','chev')}</button>${open?`<div class="sub">${of(b).map(c=>pickRow(c,true)).join('')}</div>`:''}`}).join('')}</div>`}</section>
+ const of=b=>CARDS.filter(c=>c.bank===b),had=ui.before.map(i=>CARDS.find(c=>c.id===i));
+ return (had.length?`<section><div class="when"><h2>Your cards</h2><span>${S.picked.length} added</span></div><div class="group">${had.map(pickRow).join('')}</div></section>`:'')
+ +`<section><div class="when"><h2>${had.length?'Add from a bank':'Choose your bank'}</h2></div><div class="group">${Object.keys(BANKS).map(b=>{const open=ui.open.includes(b),n=of(b).filter(c=>S.picked.includes(c.id)).length;
+  return `<button class="line bank" data-open="${b}" aria-expanded="${open}">${tile(b)}<span>${NAMES[b]}</span>${n?`<em>${n} added</em>`:''}${icon('next','chev')}</button>${open?`<div class="sub">${of(b).map(c=>pickRow(c,true)).join('')}</div>`:''}`}).join('')}</div></section>
  <p class="note">Card names partly from <a href="https://cardadvisor.in/data" target="_blank" rel="noopener">CardAdvisor</a> (CC BY 4.0).</p>`;
 }
 let last='';
@@ -143,7 +145,10 @@ function render(fx){
 }
 // fx names what just changed, so only that part animates: a new screen, or a new tab or category.
 function draw(fx=''){
- const was=last,root=document.documentElement;
+ const was=last,root=document.documentElement,moves=was&&fx&&!calm()&&!!root.animate;
+ if(moves&&fx==='cat')return swapAnswer();
+ if(moves&&was==='wallet'&&ui.screen==='card')return openCard();
+ if(moves&&was==='card'&&ui.screen==='wallet')return closeCard();
  if(!fx||calm()||!document.startViewTransition||!was)return render(calm()?'':fx);
  const to=ui.screen,dir=fx!=='screen'?'swap':to==='pick'?'up':was==='pick'?'down':ORDER[to]>ORDER[was]?'fwd':ORDER[to]<ORDER[was]?'back':'tab';
  root.dataset.vt=dir;
@@ -180,15 +185,126 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.go){if(d.go===ui.screen)return;ui.screen=d.go;fx='screen'}
  else if('add' in d){openPick();fx='screen'}
  else if('cancel' in d){cancelPick();fx='screen'}
- else if(d.open){ui.open=flip(ui.open,d.open);if(t.matches('.bank'))return unfold(t)}
+ else if(d.open){ui.open=flip(ui.open,d.open);return unfold(t)}
  else if(d.pick){S.picked=flip(S.picked,d.pick)}
  else if(d.card){ui.sel=d.card;ui.back=ui.screen;t.style.viewTransitionName=vt(d.card);ui.tab='rewards';ui.screen='card';fx='screen'}
  else if(d.tab){if(d.tab===ui.tab)return;ui.tab=d.tab;fx='tab'}
  else if(d.cat){if(d.cat===ui.cat)return;ui.cat=d.cat;fx='cat'}
+ else if(d.front){S.picked=[...S.picked.filter(x=>x!==d.front),d.front];ui.screen='wallet';fx='screen'}
  else if(d.done){S.done[d.done]=!S.done[d.done]}
  else return;
  save();draw(fx)});
 // Coming back to the app refreshes the dates.
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ui.screen!=='name'&&ui.screen!=='pick')draw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!hold&&ui.screen!=='name'&&ui.screen!=='pick')draw()});
+// --- Motion. Each of these redraws first and then animates from where things were, so a tap never waits for an animation.
+const EASE='cubic-bezier(.32,.72,0,1)';
+const play=(el,frames,ms,more)=>el&&el.animate(frames,{duration:ms,easing:EASE,fill:'backwards',...more});
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+// Opening a card from the stack: it rises into place while the other cards drop away.
+function openCard(){
+ const app=$('#app'),box=app.getBoundingClientRect(),faces=$$('.stack .face'),at=faces.findIndex(f=>f.dataset.card===ui.sel),from=faces[at].getBoundingClientRect(),fall=innerHeight;
+ ui.scroll=$('main').scrollTop;
+ const layers=[document.createElement('div'),document.createElement('div')];
+ faces.forEach((f,i)=>{const r=f.getBoundingClientRect();if(i===at||r.bottom<0||r.top>innerHeight)return;
+  const g=f.cloneNode(true);g.removeAttribute('data-card');g.style.cssText+=`;position:absolute;margin:0;top:${r.top-box.top}px;left:${r.left-box.left}px;width:${r.width}px;height:${r.height}px;view-transition-name:none`;
+  layers[i<at?0:1].append(g)});
+ render();
+ layers.forEach((l,i)=>{l.className='ghosts';l.setAttribute('aria-hidden','true');l.inert=true;if(i)app.append(l);else app.prepend(l);
+  [...l.children].forEach((g,k)=>play(g,[{transform:'none'},{transform:`translateY(${fall}px)`}],460,{delay:k*18,fill:'both'}))});
+ const face=$('.face.open'),to=face.getBoundingClientRect();
+ play(face,[{transform:`translateY(${from.top-to.top}px)`},{transform:'none'}],440);
+ $$('main>:not(.face)').forEach(e=>play(e,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],300,{delay:160}));
+ setTimeout(()=>layers.forEach(l=>l.remove()),800);
+}
+// Putting it back: the card settles into its place in the stack while the others rise around it.
+function closeCard(){
+ const from=$('.face.open').getBoundingClientRect();
+ render();$('main').scrollTop=ui.scroll||0;
+ $$('.stack .face').forEach((f,i)=>{
+  if(f.dataset.card!==ui.sel)return play(f,[{transform:`translateY(${innerHeight}px)`},{transform:'none'}],460,{delay:Math.min(i,8)*14});
+  const to=f.getBoundingClientRect(),h=to.height;
+  play(f,[{transform:`translateY(${from.top-to.top}px)`,height:from.height+'px',marginBottom:h-from.height+'px'},{transform:'none',height:h+'px',marginBottom:'0px'}],440)});
+ $$('main>:not(.stack)').forEach(e=>play(e,[{opacity:0},{opacity:1}],300,{delay:120}));
+}
+// A new answer in Which Card?: the new card slides out from the ones behind and covers the old one.
+function swapAnswer(){
+ const old=$('.answer .face'),ghost=old&&old.cloneNode(true),was=old&&old.dataset.card,h=old&&old.offsetHeight;
+ render();
+ const now=$('.answer .face');
+ if(ghost&&now&&was!==now.dataset.card){
+  ghost.removeAttribute('data-card');ghost.setAttribute('aria-hidden','true');ghost.inert=true;ghost.style.cssText+=`;position:absolute;left:0;bottom:auto;top:${now.offsetTop}px;height:${h}px;view-transition-name:none`;
+  now.before(ghost);
+  play(ghost,[{transform:'none',opacity:1},{transform:'translateY(14px) scale(.96)',opacity:0}],380,{fill:'both'}).onfinish=()=>ghost.remove();
+  play(now,[{transform:'translateY(-28px) scale(.9)'},{transform:'none'}],460);
+  $$('.peek').forEach(p=>play(p,[{opacity:0,transform:'translateY(16px)'},{opacity:1,transform:'none'}],360,{delay:120}));
+ }else play($('.answer .why'),[{opacity:0},{opacity:1}],260);
+ play($('.others'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],300,{delay:80});
+}
+// Moves a card to another place in the stack. The order is the order of S.picked; the last one is in front.
+function reorder(id,to){
+ const was=new Map($$('.stack .face').map(f=>[f.dataset.card,f.getBoundingClientRect().top]));
+ S.picked=S.picked.filter(x=>x!==id);S.picked.splice(to,0,id);S.moved=true;save();render();
+ if(!calm())$$('.stack .face').forEach(f=>{const d=was.get(f.dataset.card)-f.getBoundingClientRect().top;if(Math.abs(d)>1)play(f,[{transform:`translateY(${d}px)`},{transform:'none'}],380)});
+}
+// --- Gestures. In the stack: hold a card (or just drag it with a mouse) to move it. On an open card: pull it down to put it back.
+let hold=null,ended=0;
+function liftCard(){
+ const g=hold;if(!g)return;
+ const faces=$$('.stack .face'),i=faces.indexOf(g.el),main=$('main');
+ Object.assign(g,{on:true,faces,i,to:i,tops:faces.map(f=>f.offsetTop),scroll:main.scrollTop});
+ g.step=i<faces.length-1?g.tops[i+1]-g.tops[i]:i?g.tops[i]-g.tops[i-1]:0;
+ g.el.classList.add('lifted');g.el.parentNode.classList.add('sorting');
+ try{g.el.setPointerCapture(g.id)}catch(e){}
+ if(navigator.vibrate)navigator.vibrate(10);
+ const tick=()=>{if(hold!==g)return;
+  // Near the top or bottom edge the stack scrolls along.
+  const r=main.getBoundingClientRect(),speed=g.y<r.top+70?-7:g.y>r.bottom-120?7:0;if(speed)main.scrollTop+=speed;
+  dragTo(g,main);requestAnimationFrame(tick)};
+ tick();
+}
+function dragTo(g,main){
+ const dy=g.y-g.y0+main.scrollTop-g.scroll,top=g.tops[g.i]+dy,{i,step,tops,faces}=g;let to=i;
+ while(to<faces.length-1&&top>tops[to+1]-step/2)to++;
+ while(to>0&&top<tops[to-1]+step/2)to--;
+ g.to=to;g.el.style.transform=`translateY(${dy}px) scale(1.03)`;
+ faces.forEach((f,k)=>{if(k!==i)f.style.transform=k>i&&k<=to?`translateY(${-step}px)`:k<i&&k>=to?`translateY(${step}px)`:''});
+}
+document.addEventListener('pointerdown',e=>{
+ if(e.button||hold||!e.isPrimary)return;
+ const el=e.target.closest('.stack .face,.face.open');if(!el)return;
+ hold={el,id:e.pointerId,x0:e.clientX,y0:e.clientY,y:e.clientY,t:e.timeStamp,pull:el.matches('.open')};
+ if(!hold.pull&&S.picked.length>1&&e.pointerType!=='mouse')hold.timer=setTimeout(liftCard,320);
+});
+document.addEventListener('pointermove',e=>{
+ const g=hold;if(!g||e.pointerId!==g.id)return;
+ const dx=e.clientX-g.x0,dy=e.clientY-g.y0;g.y=e.clientY;
+ if(g.pull){
+  if(!g.on&&dy>5&&dy>Math.abs(dx)&&$('main').scrollTop<=0){g.on=true;try{g.el.setPointerCapture(g.id)}catch(err){}}
+  if(g.on)g.el.style.transform=`translateY(${Math.max(0,dy)}px)`;
+ }else if(!g.on&&Math.hypot(dx,dy)>8){
+  // Moving before the hold is up means scrolling. A mouse has no such hold.
+  if(e.pointerType==='mouse'&&S.picked.length>1)liftCard();else drop();
+ }
+});
+function drop(){if(hold){clearTimeout(hold.timer);hold=null}}
+function release(e,cancelled){
+ const g=hold;if(!g||e.pointerId!==g.id)return;drop();if(!g.on)return;
+ ended=performance.now();
+ if(g.pull){
+  const dy=g.y-g.y0,fast=dy/Math.max(1,e.timeStamp-g.t)>.5;
+  if(!cancelled&&(dy>90||dy>30&&fast)){ui.screen=ui.back;return draw('screen')}
+  g.el.style.transform='';if(!calm())play(g.el,[{transform:`translateY(${Math.max(0,dy)}px)`},{transform:'none'}],320);
+ }else reorder(g.el.dataset.card,cancelled?g.i:g.to);
+}
+document.addEventListener('pointerup',e=>release(e));
+document.addEventListener('pointercancel',e=>release(e,true));
+document.addEventListener('touchmove',e=>{if(hold&&hold.on&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.stack'))e.preventDefault()});
+// The tap that ends a drag must not also open the card.
+document.addEventListener('click',e=>{if(performance.now()-ended<300){e.stopPropagation();e.preventDefault()}},true);
+// Keyboard: Alt with the up or down arrow moves the focused card.
+document.addEventListener('keydown',e=>{
+ const f=e.altKey&&/^Arrow(Up|Down)$/.test(e.key)&&e.target.closest('.stack .face');if(!f)return;
+ e.preventDefault();const i=S.picked.indexOf(f.dataset.card),to=i+(e.key==='ArrowUp'?-1:1);if(to>=0&&to<S.picked.length)reorder(f.dataset.card,to)});
 draw();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
