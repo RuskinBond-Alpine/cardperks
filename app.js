@@ -110,7 +110,8 @@ ${days.map(e=>{const end=new Date(e);return `<section><div class="when"><h2>${en
 <div class="group">${l.filter(d=>+d.end===e).map(d=>{const on=!!S.done[d.id],[a,b]=d.row||[d.title,d.note];return `<button class="line task" role="checkbox" aria-checked="${on}" data-done="${d.id}"><i class="box">${icon('check')}</i><span>${a}<small>${b}</small></span>${tile(CARDS.find(c=>c.id===d.card).bank)}</button>`}).join('')}</div></section>`}).join('')||'<p class="group empty">Nothing due for your cards.</p>'}
 ${cal?`<a class="primary" href="${cal}" download="cardperks-reminders.ics">Add Reminders to Calendar</a>`:''}</main>${nav('dates')}`}};
 // The list under the search field in Add Cards: search results, or the banks. Banks you had cards from when it opened come first.
-const pickRow=c=>`<button class="line" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${S.picked.includes(c.id)}">${tile(c.bank)}<span>${c.name}</span>${icon('check','tick')}</button>`;
+// Cards inside an opened bank are indented and leave out the bank's mark, which the row above already shows.
+const pickRow=(c,inBank)=>`<button class="line" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${S.picked.includes(c.id)}">${inBank===true?'':tile(c.bank)}<span>${c.name}</span>${icon('check','tick')}</button>`;
 function found(){
  const words=ui.q.toLowerCase().split(/\s+/).filter(Boolean);
  if(words.length){
@@ -121,7 +122,7 @@ function found(){
  return had.map(b=>{const all=of(b),open=ui.open.includes(b),show=open?all:all.filter(c=>ui.before.includes(c.id)||S.picked.includes(c.id)),n=all.filter(c=>S.picked.includes(c.id)).length;
   return `<section><div class="when"><h2>${NAMES[b]}</h2><span>${n} added</span></div><div class="group">${show.map(pickRow).join('')}${all.length>show.length||open?`<button class="line more" data-open="${b}" aria-expanded="${open}">${open?'Show Fewer':`Show All ${all.length} Cards`}</button>`:''}</div></section>`}).join('')
  +`<section><div class="when"><h2>${had.length?'Other banks':'Choose your bank'}</h2></div>${`<div class="group">${rest.map(b=>{const open=ui.open.includes(b),n=of(b).filter(c=>S.picked.includes(c.id)).length;
-  return `<button class="line bank" data-open="${b}" aria-expanded="${open}">${tile(b)}<span>${NAMES[b]}</span>${n?`<em>${n} added</em>`:''}${icon('next','chev')}</button>${open?`<div class="sub">${of(b).map(pickRow).join('')}</div>`:''}`}).join('')}</div>`}</section>
+  return `<button class="line bank" data-open="${b}" aria-expanded="${open}">${tile(b)}<span>${NAMES[b]}</span>${n?`<em>${n} added</em>`:''}${icon('next','chev')}</button>${open?`<div class="sub">${of(b).map(c=>pickRow(c,true)).join('')}</div>`:''}`}).join('')}</div>`}</section>
  <p class="note">Card names partly from <a href="https://cardadvisor.in/data" target="_blank" rel="noopener">CardAdvisor</a> (CC BY 4.0).</p>`;
 }
 let last='';
@@ -149,6 +150,23 @@ function draw(fx=''){
  const t=document.startViewTransition(()=>render(fx));
  t.finished.finally(()=>{if(root.dataset.vt===dir)delete root.dataset.vt});
 }
+// Opens or closes a bank in Add Cards: the list grows or shrinks, and on opening its cards flow in one after another.
+function unfold(row){
+ const key=same(row),ease='cubic-bezier(.32,.72,0,1)',opening=row.getAttribute('aria-expanded')==='false',turn=(el,a,b)=>el.querySelector('.chev').animate([{transform:a},{transform:b}],{duration:360,easing:ease,fill:'forwards'});
+ if(calm()||!row.animate)return draw();
+ if(opening){
+  draw();
+  const now=document.querySelector(key),sub=now.nextElementSibling;
+  turn(now,'none','rotate(90deg)');
+  sub.animate([{height:'0px'},{height:sub.offsetHeight+'px'}],{duration:420,easing:ease});
+  [...sub.children].slice(0,14).forEach((el,i)=>el.animate([{opacity:0,transform:'translateY(-14px)'},{opacity:1,transform:'none'}],{duration:340,delay:40+i*28,easing:ease,fill:'backwards'}));
+ }else{
+  const sub=row.nextElementSibling;
+  row.setAttribute('aria-expanded','false');turn(row,'rotate(90deg)','none');
+  // Redraw once closed, unless another tap has already redrawn the list.
+  sub.animate([{height:sub.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:320,easing:ease,fill:'forwards'}).onfinish=()=>{if(sub.isConnected)draw()};
+ }
+}
 // Opens Add Cards. `before` lets Cancel put the cards back as they were.
 function openPick(){Object.assign(ui,{screen:'pick',before:[...S.picked],open:[],q:''})}
 function cancelPick(){S.picked=ui.before;ui.screen=S.picked.length?'wallet':'name'}
@@ -162,7 +180,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  if(d.go){if(d.go===ui.screen)return;ui.screen=d.go;fx='screen'}
  else if('add' in d){openPick();fx='screen'}
  else if('cancel' in d){cancelPick();fx='screen'}
- else if(d.open){ui.open=flip(ui.open,d.open)}
+ else if(d.open){ui.open=flip(ui.open,d.open);if(t.matches('.bank'))return unfold(t)}
  else if(d.pick){S.picked=flip(S.picked,d.pick)}
  else if(d.card){ui.sel=d.card;ui.back=ui.screen;t.style.viewTransitionName=vt(d.card);ui.tab='rewards';ui.screen='card';fx='screen'}
  else if(d.tab){if(d.tab===ui.tab)return;ui.tab=d.tab;fx='tab'}

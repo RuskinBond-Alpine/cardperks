@@ -71,7 +71,8 @@ header>div{min-width:0;flex:1}
 .line>em{color:var(--ink2);font-weight:600;text-align:right}
 .line+.line::before,.sub>.line::before,.sub+.line::before{content:"";position:absolute;top:0;right:0;left:62px;height:.5px;background:var(--line)}
 .bank>em{font-weight:400;font-size:.88rem}
-.bank .chev{transition:transform .25s var(--ease)}.bank[aria-expanded=true] .chev{transform:rotate(90deg)}
+.bank[aria-expanded=true] .chev{transform:rotate(90deg)}
+.sub{overflow:hidden}.sub>.line{min-height:50px;padding-left:80px}.sub>.line::before{left:80px!important}.sub>.line:first-child::before{left:62px!important}
 .more{color:var(--accent-text)}
 .tick{color:var(--accent-text);stroke-width:2.6;visibility:hidden}[aria-checked=true]>.tick{visibility:visible}
 .line:focus-visible{outline-offset:-3px;border-radius:22px}
