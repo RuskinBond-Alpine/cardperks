@@ -1,8 +1,5 @@
 const LOGO=`<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#fff"/><rect x="14" y="12" width="36" height="24" rx="5" fill="#E7EFFE" transform="rotate(-12 32 24)"/><rect x="14" y="18" width="36" height="24" rx="5" fill="#7FAEFB" transform="rotate(-5 32 30)"/><rect x="13" y="26" width="38" height="25" rx="5.5" fill="#0B63F6"/><rect x="18" y="32" width="8" height="6" rx="1.5" fill="#fff" opacity=".9"/><rect x="18" y="43" width="18" height="3" rx="1.5" fill="#fff" opacity=".7"/></svg>`;
-// Card colours: the bank's colour, unless the card's name says what it looks like. These are mock-ups, not the banks' real designs.
-const FINISH=[[/\b(black|blck|metal|centurion)\b/i,'#2A2A2E',W],[/\bgold/i,'#C9A24B',K],[/\bpurple\b/i,'#5B2C98',W],[/\b(platinum|titanium)\b/i,'#B9BEC8',K],[/\bwhite\b/i,'#E8E9ED',K]];
-const finish=n=>(FINISH.find(([r])=>r.test(n))||[0,0,0]).slice(1);
-for(const [b,l] of Object.entries(LIST))for(const n of l.split('|'))CARDS.push(C(ALIAS[n]||(b+'-'+n).toLowerCase().replace(/[^a-z0-9+₹]+/g,'-'),b,n,...finish(n),typeof MORE==='object'?MORE[n]:0));
+for(const [b,l] of Object.entries(LIST))for(const n of l.split('|'))CARDS.push(C(ALIAS[n]||(b+'-'+n).toLowerCase().replace(/[^a-z0-9+₹]+/g,'-'),b,n,0,0,typeof MORE==='object'?MORE[n]:0));
 CARDS.sort((a,b)=>!!b.rewards-!!a.rewards||a.name.localeCompare(b.name));
 rankMore(CARDS);
 const KEY='cardperks-v1';
@@ -113,9 +110,8 @@ ${days.map(e=>{const end=new Date(e);return `<section><div class="when"><h2>${en
 <div class="group">${l.filter(d=>+d.end===e).map(d=>{const on=!!S.done[d.id],[a,b]=d.row||[d.title,d.note];return `<button class="line task" role="checkbox" aria-checked="${on}" data-done="${d.id}"><i class="box">${icon('check')}</i><span>${a}<small>${b}</small></span>${tile(CARDS.find(c=>c.id===d.card).bank)}</button>`}).join('')}</div></section>`}).join('')||'<p class="group empty">Nothing due for your cards.</p>'}
 ${cal?`<a class="primary" href="${cal}" download="cardperks-reminders.ics">Add Reminders to Calendar</a>`:''}</main>${nav('dates')}`}};
 // The list under the search field in Add Cards: search results, or the banks. Banks you had cards from when it opened come first.
-// A small drawing of the card, in the same colour it has in the Cards stack.
-const mini=c=>`<i class="mini" style="${faceStyle(c)}" aria-hidden="true">${bankLogo(c.bank)}</i>`;
-const pickRow=c=>`<button class="line" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${S.picked.includes(c.id)}">${mini(c)}<span>${c.name}</span>${icon('check','tick')}</button>`;
+// Cards inside an opened bank are indented and leave out the bank's mark, which the row above already shows.
+const pickRow=(c,inBank)=>`<button class="line" data-pick="${esc(c.id)}" role="checkbox" aria-checked="${S.picked.includes(c.id)}">${inBank===true?'':tile(c.bank)}<span>${c.name}</span>${icon('check','tick')}</button>`;
 function found(){
  const words=ui.q.toLowerCase().split(/\s+/).filter(Boolean);
  if(words.length){
@@ -126,7 +122,7 @@ function found(){
  return had.map(b=>{const all=of(b),open=ui.open.includes(b),show=open?all:all.filter(c=>ui.before.includes(c.id)||S.picked.includes(c.id)),n=all.filter(c=>S.picked.includes(c.id)).length;
   return `<section><div class="when"><h2>${NAMES[b]}</h2><span>${n} added</span></div><div class="group">${show.map(pickRow).join('')}${all.length>show.length||open?`<button class="line more" data-open="${b}" aria-expanded="${open}">${open?'Show Fewer':`Show All ${all.length} Cards`}</button>`:''}</div></section>`}).join('')
  +`<section><div class="when"><h2>${had.length?'Other banks':'Choose your bank'}</h2></div>${`<div class="group">${rest.map(b=>{const open=ui.open.includes(b),n=of(b).filter(c=>S.picked.includes(c.id)).length;
-  return `<button class="line bank" data-open="${b}" aria-expanded="${open}">${tile(b)}<span>${NAMES[b]}</span>${n?`<em>${n} added</em>`:''}${icon('next','chev')}</button>${open?`<div class="sub">${of(b).map(pickRow).join('')}</div>`:''}`}).join('')}</div>`}</section>
+  return `<button class="line bank" data-open="${b}" aria-expanded="${open}">${tile(b)}<span>${NAMES[b]}</span>${n?`<em>${n} added</em>`:''}${icon('next','chev')}</button>${open?`<div class="sub">${of(b).map(c=>pickRow(c,true)).join('')}</div>`:''}`}).join('')}</div>`}</section>
  <p class="note">Card names partly from <a href="https://cardadvisor.in/data" target="_blank" rel="noopener">CardAdvisor</a> (CC BY 4.0).</p>`;
 }
 let last='';
@@ -171,11 +167,6 @@ function unfold(row){
   sub.animate([{height:sub.offsetHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:320,easing:ease,fill:'forwards'}).onfinish=()=>{if(sub.isConnected)draw()};
  }
 }
-// The small card lifts for a moment when it is added.
-function lift(id){
- const el=document.querySelector(`[data-pick="${CSS.escape(id)}"] .mini`);
- if(el&&el.animate&&!calm())el.animate([{transform:'none'},{transform:'translateY(-3px) scale(1.22) rotate(-4deg)',offset:.4},{transform:'none'}],{duration:420,easing:'cubic-bezier(.32,.72,0,1)'});
-}
 // Opens Add Cards. `before` lets Cancel put the cards back as they were.
 function openPick(){Object.assign(ui,{screen:'pick',before:[...S.picked],open:[],q:''})}
 function cancelPick(){S.picked=ui.before;ui.screen=S.picked.length?'wallet':'name'}
@@ -190,7 +181,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if('add' in d){openPick();fx='screen'}
  else if('cancel' in d){cancelPick();fx='screen'}
  else if(d.open){ui.open=flip(ui.open,d.open);if(t.matches('.bank'))return unfold(t)}
- else if(d.pick){S.picked=flip(S.picked,d.pick);save();draw();return S.picked.includes(d.pick)&&lift(d.pick)}
+ else if(d.pick){S.picked=flip(S.picked,d.pick)}
  else if(d.card){ui.sel=d.card;ui.back=ui.screen;t.style.viewTransitionName=vt(d.card);ui.tab='rewards';ui.screen='card';fx='screen'}
  else if(d.tab){if(d.tab===ui.tab)return;ui.tab=d.tab;fx='tab'}
  else if(d.cat){if(d.cat===ui.cat)return;ui.cat=d.cat;fx='cat'}
